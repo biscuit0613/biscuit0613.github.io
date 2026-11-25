@@ -3,10 +3,10 @@ title: 强化学习（四）：主动强化学习、SARSA 与 Q-learning
 published: 2025-11-02
 description: '从策略评价走向策略改进：探索与利用、ε-greedy，以及 SARSA 与 Q-learning 两种时序差分控制'
 image: ''
-tags: [RL, 主动强化学习, SARSA, Q-learning, 时序差分]
-category: '11-强化学习'
+tags: []
+category: '12-强化学习'
 draft: false
-order: 4
+order: 6
 lang: ''
 ---
 
@@ -131,7 +131,7 @@ CliffWalking 是一个网格世界。智能体从起点出发，目标是走到�
 
 4 行 × 12 列的网格。起点在左下角，终点在右下角，起点与终点之间是悬崖。格子里的数字是状态编号示意。
 
-![alt text](image-cliff.png)
+![alt text](assets/reinforcement-learning/image-cliff.png)
 
 约定奖励设置：
 

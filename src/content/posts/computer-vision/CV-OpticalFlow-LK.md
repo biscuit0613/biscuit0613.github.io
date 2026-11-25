@@ -4,8 +4,8 @@ published: 2026-06-23
 description: '光流定义、亮度恒常性假设与小运动假设、光流约束方程Ixu+Iyv+It=0、孔径问题、LK局部空间一致性假设、最小二乘求解、与Harris结构张量的联系'
 image: ''
 tags: []
-category: '08-计算机视觉'
-order: 10
+category: '09-计算机视觉'
+order: 8
 draft: false
 lang: ''
 ---

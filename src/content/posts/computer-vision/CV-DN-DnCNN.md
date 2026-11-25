@@ -4,8 +4,8 @@ published: 2026-07-01
 description: 'DnCNN问题定义、残差学习策略（F(y)≈n, x̂=y-F(y)）、Conv+BN+ReLU架构、噪声水平图（noise level map）、L₂损失函数'
 image: ''
 tags: []
-category: '08-计算机视觉'
-order: 21
+category: '09-计算机视觉'
+order: 27
 draft: false
 lang: ''
 ---

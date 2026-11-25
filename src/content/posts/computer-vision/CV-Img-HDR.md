@@ -4,7 +4,7 @@ published: 2026-06-28
 description: '多曝光图像序列、相机响应函数CRF恢复（Debevec算法）、辐照度图合成、全局与局部Tone Mapping'
 image: ''
 tags: []
-category: '08-计算机视觉'
+category: '09-计算机视觉'
 order: 2
 draft: false
 lang: ''

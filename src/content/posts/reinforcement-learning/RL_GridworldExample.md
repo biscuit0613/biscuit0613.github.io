@@ -3,14 +3,14 @@ title: 强化学习（五）：一个网格世界，把前四篇的公式全部�
 published: 2025-11-02
 description: '用一个 3×4 网格世界，从回报、贝尔曼方程到 MC、TD、Q-learning、SARSA，逐个回合带你手算每个公式'
 image: ''
-tags: [RL, 网格世界, 例题, 手算, Q-learning, SARSA]
-category: '11-强化学习'
+tags: [复习]
+category: '12-强化学习'
 draft: false
-order: 5
+order: 4
 lang: ''
 ---
 
-前四篇把公式讲完了，但公式终究抽象。本篇搭一个具体的**网格世界（gridworld）**，把[第一篇](./RL_basicConception)到[第四篇](./RL_ActiveRL)的每个公式都放回它真正被用到的地方，带着一个个回合手算。建议对照前四篇一起看。
+前四篇把公式讲完了，但公式终究抽象。本篇搭一个具体的**网格世界（gridworld）**，把[第一篇](/posts/reinforcement-learning/rl_basicconception/)到[第四篇](/posts/reinforcement-learning/rl_activerl/)的每个公式都放回它真正被用到的地方，带着一个个回合手算。建议对照前四篇一起看。
 
 > 本文所有数值都可以用一张纸和计算器复现，也用值迭代程序核对过。看的时候不妨自己先算一遍再对答案。
 

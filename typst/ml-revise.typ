@@ -459,15 +459,15 @@ MLP（Multi-Layer Perceptron，多层感知机）就是神经网络的最初形�
   - 取值 $j = 1,2,3$：Sunny($|D_1|=5$), Overcast($|D_2|=4$), Rain($|D_3|=5$)
   - 公式：$H(D | "Outlook") = sum_(j=1)^3 (|D_j| / |D|) H(D_j)$
 
-  ① $D_1$ = Sunny（5 天），Yes=2, No=3：
+  (1) $D_1$ = Sunny（5 天），Yes=2, No=3：
   $H(D_1) = -2/5 log_2 (2/5) - 3/5 log_2 (3/5)$ \
   $= -0.4 times (-1.3219) - 0.6 times (-0.7370)$ \
   $= 0.5288 + 0.4422 = 0.9710$
 
-  ② Overcast（Yes=4, No=0）：
+  (2) Overcast（Yes=4, No=0）：
   $H("Overcast") = -1 log_2 1 - 0 log_2 0 = 0$
 
-  ③ Rain（Yes=3, No=2）：
+  (3) Rain（Yes=3, No=2）：
   $H("Rain") = -3/5 log_2 (3/5) - 2/5 log_2 (2/5) = 0.9710$（对称）
 
   $H(D | "Outlook") = 5/14 times 0.9710 + 4/14 times 0 + 5/14 times 0.9710$ \
@@ -477,15 +477,15 @@ MLP（Multi-Layer Perceptron，多层感知机）就是神经网络的最初形�
   *Step 3 — 按 $A$ = Temperature 分裂*：
   - $j=1,2,3$：Hot($|D_1|=4$), Mild($|D_2|=6$), Cool($|D_3|=4$)
 
-  ① Hot（Yes=2, No=2）：
+  (1) Hot（Yes=2, No=2）：
   $H("Hot") = -2/4 log_2 (2/4) - 2/4 log_2 (2/4) = 2 times (-0.5 times -1) = 1.0$
 
-  ② Mild（Yes=4, No=2）：
+  (2) Mild（Yes=4, No=2）：
   $H("Mild") = -4/6 log_2 (4/6) - 2/6 log_2 (2/6)$ \
   $= -0.6667 times (-0.5850) - 0.3333 times (-1.5850)$ \
   $= 0.3900 + 0.5283 = 0.9183$
 
-  ③ Cool（Yes=3, No=1）：
+  (3) Cool（Yes=3, No=1）：
   $H("Cool") = -3/4 log_2 (3/4) - 1/4 log_2 (1/4)$ \
   $= -0.75 times (-0.4150) - 0.25 times (-2) = 0.8113$
 
@@ -496,12 +496,12 @@ MLP（Multi-Layer Perceptron，多层感知机）就是神经网络的最初形�
   *Step 4 — 按 $A$ = Humidity 分裂*：
   - $j=1,2$：High($|D_1|=7$), Normal($|D_2|=7$)
 
-  ① High（Yes=3, No=4）：
+  (1) High（Yes=3, No=4）：
   $H("High") = -3/7 log_2 (3/7) - 4/7 log_2 (4/7)$ \
   $= -0.4286 times (-1.2224) - 0.5714 times (-0.8074)$ \
   $= 0.5239 + 0.4614 = 0.9852$
 
-  ② Normal（Yes=6, No=1）：
+  (2) Normal（Yes=6, No=1）：
   $H("Normal") = -6/7 log_2 (6/7) - 1/7 log_2 (1/7)$ \
   $= -0.8571 times (-0.2224) - 0.1429 times (-2.8074)$ \
   $= 0.1906 + 0.4011 = 0.5917$
@@ -513,11 +513,11 @@ MLP（Multi-Layer Perceptron，多层感知机）就是神经网络的最初形�
   *Step 5 — 按 $A$ = Wind 分裂*：
   - $j=1,2$：Weak($|D_1|=8$), Strong($|D_2|=6$)
 
-  ① Weak（Yes=6, No=2）：
+  (1) Weak（Yes=6, No=2）：
   $H("Weak") = -6/8 log_2 (6/8) - 2/8 log_2 (2/8)$ \
   $= -0.75 times (-0.4150) - 0.25 times (-2) = 0.8113$
 
-  ② Strong（Yes=3, No=3）：
+  (2) Strong（Yes=3, No=3）：
   $H("Strong") = -3/6 log_2 (3/6) - 3/6 log_2 (3/6) = 2 times (-0.5 times -1) = 1.0$
 
   $H(D | "Wind") = 8/14 times 0.8113 + 6/14 times 1.0$ \
@@ -610,7 +610,7 @@ MLP（Multi-Layer Perceptron，多层感知机）就是神经网络的最初形�
 ])
 
 #concept-block(body: [
-  *典型计算题①*（天气-风力-活动，3类）：
+  *典型计算题(1)*（天气-风力-活动，3类）：
 
   训练集 8 样本，特征：天气{晴,阴,雨}（$v=3$），风力{强,弱}（$v=2$）
 
@@ -641,7 +641,7 @@ MLP（Multi-Layer Perceptron，多层感知机）就是神经网络的最初形�
 ])
 
 #concept-block(body: [
-  *典型计算题②*（高斯 NB 多维特征 — 鸢尾花分类）：
+  *典型计算题(2)*（高斯 NB 多维特征 — 鸢尾花分类）：
 
   训练集 150 样本，3 品种（Setosa / Versicolor / Virginica），每品种 $n_k = 50$。
   特征：$x_1$ = 花瓣长度(cm), $x_2$ = 花瓣宽度(cm)。
@@ -675,14 +675,14 @@ MLP（Multi-Layer Perceptron，多层感知机）就是神经网络的最初形�
   4. 解出 $hat(theta)$
   5.（可选）求二阶导验证最大值
 
-  *① Bernoulli MLE（抛硬币）*：
+  *(1) Bernoulli MLE（抛硬币）*：
   - 数据：$x_i in {0,1}$，$P(x=1)=p$，$P(x=0)=1-p$
   - 似然：$L(p) = product p^(x_i) (1-p)^(1-x_i)$
   - 对数似然：$ln L = (sum x_i) ln p + (n - sum x_i) ln(1-p)$
   - 求导：$(partial ln L)/(partial p) = (sum x_i)/p - (n - sum x_i)/(1-p) = 0$
   - 解得：$hat(p)_"MLE" = (1/n) sum x_i = bar(x)$（正面向上的频率）
 
-  *② Gaussian MLE（均值和方差）*：
+  *(2) Gaussian MLE（均值和方差）*：
   - 数据：$x_i ~ cal(N)(mu, sigma^2)$，i.i.d.
   - 似然：$L(mu, sigma^2) = product 1/(sqrt(2 pi sigma^2)) "exp"(-(x_i - mu)^2/(2 sigma^2))$
   - 对数似然：$ln L = -(n/2) ln(2 pi) - (n/2) ln sigma^2 - 1/(2 sigma^2) sum (x_i - mu)^2$
@@ -694,7 +694,7 @@ MLP（Multi-Layer Perceptron，多层感知机）就是神经网络的最初形�
 ])
 
 #concept-block(body: [
-  *③ Poisson MLE*：
+  *(3) Poisson MLE*：
   - 数据：$x_i ~ "Pois"(lambda)$，$P(x) = lambda^x "e"^{-lambda} / x!$
   - 似然：$L(lambda) = product lambda^(x_i) "e"^{-lambda} / x_i!$
   - 对数似然：$ln L = (sum x_i) ln lambda - n lambda - sum ln(x_i!)$
@@ -706,13 +706,13 @@ MLP（Multi-Layer Perceptron，多层感知机）就是神经网络的最初形�
   $bb(E)[hat(sigma)^2_"MLE"] = (n-1)/n sigma^2 != sigma^2$
   说明 MLE 方差估计有偏（低估），小样本时需用 $n-1$ 校正。
 
-  *典型计算题①*（Bernoulli MLE）：
+  *典型计算题(1)*（Bernoulli MLE）：
   抛硬币 10 次：正、反、正、正、反、正、正、反、正、正
   → 正面 7 次，反面 3 次
   $hat(p)_"MLE" = 7/10 = 0.7$
   若抛 3 次全是正面：$hat(p)_"MLE" = 1$（明显过拟合！）
 
-  *典型计算题②*（Gaussian MLE）：
+  *典型计算题(2)*（Gaussian MLE）：
   给定 5 个样本：2, 4, 6, 8, 10
   $hat(mu)_"MLE" = (2+4+6+8+10)/5 = 6$
   $hat(sigma)^2_"MLE" = (1/5)[(2-6)^2 + (4-6)^2 + (6-6)^2 + (8-6)^2 + (10-6)^2]$

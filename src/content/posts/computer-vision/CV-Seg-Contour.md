@@ -4,8 +4,8 @@ published: 2026-06-30
 description: '边缘与轮廓的区别、轮廓提取与拓扑层级、Douglas-Peucker轮廓逼近、轮廓特征（面积/周长/质心/矩）、Hu不变矩'
 image: ''
 tags: []
-category: '08-计算机视觉'
-order: 16
+category: '09-计算机视觉'
+order: 20
 draft: false
 lang: ''
 ---

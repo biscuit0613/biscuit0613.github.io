@@ -4,7 +4,8 @@ published: 2026-05-05
 description: ''
 image: ''
 tags: []
-category: '06-优化算法'
+category: '05-优化理论'
+order: 4
 draft: false 
 lang: ''
 ---
@@ -51,7 +52,7 @@ $$
     - 约束违反时，无论 $h_j(x)$ 是正还是负，只要 $\mu_j$ 的符号与 $h_j(x)$ 的符号相同，拉格朗日函数的值都会超过原问题的目标函数值。
 
 这里还有一种理解思路：
-![alt text](image-4.png)
+![alt text](assets/optimization/image-4.png)
 
 ## “原问题最优解 + 对偶结构成立”的必要条件：KKT 条件
 

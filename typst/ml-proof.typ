@@ -20,7 +20,7 @@
   *符号约定*：$bold(x)$ 向量／$bold(X)$ 矩阵／$x, n$ 标量 · $n$ 样本数，$d$ 维数 · 行向量样本，列向量特征？本文按列向量记
 ])
 
-#inline[① OLS 闭式解推导]
+#inline[(1) OLS 闭式解推导]
 
 #concept-block(body: [
   *目标*：$L(bold(w)) = ||bold(y) - bold(X)bold(w)||_2^2$ \
@@ -36,7 +36,7 @@
   *前提*：$bold(X)^T bold(X)$ 可逆（列满秩）
 ])
 
-#inline[② Ridge 闭式解推导]
+#inline[(2) Ridge 闭式解推导]
 
 #concept-block(body: [
   *目标*：$J(bold(w)) = ||bold(y)-bold(X)bold(w)||_2^2 + lambda ||bold(w)||_2^2$ \
@@ -51,7 +51,7 @@
   *对比 OLS*：即使 $bold(X)^T bold(X)$ 奇异，加上 $lambda bold(I)$ 后恒可逆
 ])
 
-#inline[③ Sigmoid 导数]
+#inline[(3) Sigmoid 导数]
 
 #concept-block(body: [
   $sigma(z) = 1/(1 + "e"^{-z})$ \
@@ -69,7 +69,7 @@
   *关键性质*：$sigma'(z) = sigma(z)(1-sigma(z))$，峰顶 $z=0$ 处导数为 $1/4$
 ])
 
-#inline[④ 逻辑回归梯度推导]
+#inline[(4) 逻辑回归梯度推导]
 
 #concept-block(body: [
   *交叉熵损失*（单个样本 $bold(x)_i, y_i in {0,1}$）：
@@ -99,7 +99,7 @@
   *解释*：梯度 = 预测误差 $times$ 输入特征（与 OLS 形式完全相同！）
 ])
 
-#inline[⑤ Softmax + 交叉熵梯度]
+#inline[(5) Softmax + 交叉熵梯度]
 
 #concept-block(body: [
   *Softmax*（$p_k = "exp"(bold(w)_k^T bold(x)) / (sum_(j=1)^K "exp"(bold(w)_j^T bold(x)))$）\
@@ -121,7 +121,7 @@
   *推导要点*：$(partial p_k) / (partial bold(w)_y) = p_k (1 - p_k)$ 当 $k=y$；$(partial p_k) / (partial bold(w)_j) = -p_k p_j$ 当 $k!=j$
 ])
 
-#inline[⑥ SVM 原始 → 对偶]
+#inline[(6) SVM 原始 → 对偶]
 
 #concept-block(body: [
   *原始问题*：
@@ -143,7 +143,7 @@
   - $alpha_i > 0$：支持向量（恰在间隔边界上）
 ])
 
-#inline[⑦ PCA 最大方差推导]
+#inline[(7) PCA 最大方差推导]
 
 #concept-block(body: [
   *目标*：找 $||bold(w)||=1$ 的方向使投影方差最大 \
@@ -160,7 +160,7 @@
   *取前 $k$ 大特征值* → 前 $k$ 个主成分
 ])
 
-#inline[⑧ LDA 瑞利商推导]
+#inline[(8) LDA 瑞利商推导]
 
 #concept-block(body: [
   *Fisher 准则*（二分类）：
@@ -179,7 +179,7 @@
   *代入可得*：$bold(w) ∝ bold(S)_W^(-1) (bold(mu)_1 - bold(mu)_2)$
 ])
 
-#inline[⑨ 偏差-方差分解]
+#inline[(9) 偏差-方差分解]
 
 #concept-block(body: [
   *设定*：真实模型 $y = f(bold(x)) + epsilon$，$bb(E)[epsilon]=0$，$"Var"(epsilon)=sigma_epsilon^2$ \
@@ -198,7 +198,7 @@
   *结论*：MSE = Bias² + Variance + 噪声，三者不可兼得
 ])
 
-#inline[⑩ EM 算法推导框架]
+#inline[(10) EM 算法推导框架]
 
 #concept-block(body: [
   *问题*：含隐变量 $z$，最大化 $ln p(bold(x) | theta)$

@@ -1,11 +1,11 @@
 ---
 title: 'RLHF 与 PPO：用人类偏好对齐语言模型'
 published: 2026-10-20
-description: '从 3H 原则到奖励模型与 PPO：策略、评论、奖励、参考四个模型如何协作，GAE 如何估计优势，KL 约束如何防止跑偏'
+description: '从 3H 原则到奖励模型与 PPO：策略、评论、奖励、参考四个模型如何协作，KL 约束如何防止跑偏；PPO 裁剪目标与 GAE 的推导链接强化学习正典'
 image: ''
-tags: [NLP, LLM, RLHF, PPO, Reward-Model, GAE]
-category: '09-自然语言处理'
-order: 901
+tags: [LLM, PPO, RLHF]
+category: '10-自然语言处理'
+order: 20
 draft: false
 lang: ''
 ---
@@ -106,63 +106,13 @@ RLHF 同时维护四个模型：
 
 从数据集中取提示 $x$，用当前策略生成回答 $y$，奖励模型给出 $r(x,y)$，同时计算每个 token 相对参考模型的 KL 惩罚。
 
-### 2. 优势估计
+### 2. 优势估计与策略更新
 
-评论模型估计每个状态的价值 $V_\psi(s_t)$。时序差分误差为
+评论模型估计每个状态的价值 $V_\psi(s_t)$，据此计算优势。GAE 如何用 $\lambda$ 在单步 TD 与蒙特卡洛之间调档，见 [Actor-Critic 与 GAE](/posts/reinforcement-learning/rl_actorcritic/)。
 
-$$
-\delta_t = \tilde{r}_t + \gamma V_\psi(s_{t+1}) - V_\psi(s_t)
-$$
+PPO 用重要性采样复用旧策略采到的轨迹，并用裁剪后的代理目标限制新旧策略的差异：优势为正时提高对应 token 的概率，优势为负时降低；评论模型用均方误差拟合回报。裁剪目标、价值损失与熵奖励的完整形式见 [PPO](/posts/reinforcement-learning/ppo/)。
 
-GAE（Generalized Advantage Estimation）对多步 TD 误差做指数加权：
-
-$$
-\hat{A}_t =
-\sum_{l=0}^{T-t} (\gamma\lambda)^l \,\delta_{t+l}
-$$
-
-$\lambda=0$ 时退化为单步 TD，偏差大、方差小；$\lambda=1$ 时接近蒙特卡洛，方差大、偏差小。$\lambda \in (0,1)$ 在两者之间折中。
-
-### 3. 优化策略
-
-设新旧策略的概率比为
-
-$$
-\rho_t(\theta) =
-\frac{\pi_\theta(y_t \mid s_t)}
-{\pi_{\theta_{\text{old}}}(y_t \mid s_t)}
-$$
-
-PPO 的裁剪目标为
-
-$$
-\mathcal{L}_{\text{clip}}(\theta) =
--\mathbb{E}_t\left[
-\min\left(
-\rho_t \hat{A}_t,\;
-\operatorname{clip}(\rho_t, 1-\epsilon, 1+\epsilon)\hat{A}_t
-\right)
-\right]
-$$
-
-当优势为正时，提高该动作概率；当优势为负时，降低概率。裁剪项阻止 $\rho_t$ 偏离 1 太远，避免一次更新把策略带崩。
-
-评论模型用均方误差拟合回报：
-
-$$
-\mathcal{L}_V = \mathbb{E}_t\left[\big(V_\psi(s_t) - \hat{R}_t\big)^2\right]
-$$
-
-总损失通常是策略损失、价值损失和熵奖励的加权和：
-
-$$
-\mathcal{L} =
-\mathcal{L}_{\text{clip}} + c_1 \mathcal{L}_V - c_2 \mathcal{H}(\pi_\theta)
-$$
-
-熵奖励鼓励探索，防止策略过早坍塌到单一回答模式。
-
-### 4. 迭代
+### 3. 迭代
 
 用收集到的轨迹更新策略和评论模型若干轮，然后重新采样。由于策略在变，旧数据只能有限次复用，这也是 PPO 数据效率不高的原因。
 
@@ -173,13 +123,13 @@ $$
 - **奖励劫持**：策略可能利用奖励模型的漏洞，生成高分低质内容；
 - **标注成本**：高质量偏好数据昂贵，且标注者之间可能存在分歧。
 
-为降低 critic 的开销，[GRPO](/posts/reinforcement-learning/grpo/) 用同一提示下多个回答的组内相对得分代替价值网络，去掉评论模型；[DPO](/posts/nlp/09-02-dpo/) 则完全跳过强化学习循环，直接用偏好数据优化策略。
+为降低 critic 的开销，[GRPO](/posts/reinforcement-learning/grpo/) 用同一提示下多个回答的组内相对得分代替价值网络，去掉评论模型；[DPO](/posts/reinforcement-learning/09-02-dpo/) 则完全跳过强化学习循环，直接用偏好数据优化策略。
 
 ## 相关阅读
 
 - 策略梯度与 PPO 推导：[PPO](/posts/reinforcement-learning/ppo/)
 - 强化学习基础：[MDP 与强化学习基础](/posts/reinforcement-learning/rl_basicconception/)
 - 去掉 critic 的变体：[GRPO](/posts/reinforcement-learning/grpo/)
-- 直接偏好优化：[DPO](/posts/nlp/09-02-dpo/)
+- 直接偏好优化：[DPO](/posts/reinforcement-learning/09-02-dpo/)
 - SFT 基础：[LLM 有监督微调](/posts/nlp/08-01-llm-sft/)
 - 对齐后的评测：[大语言模型的评价](/posts/nlp/10-03-llm-evaluation/)

@@ -3,8 +3,9 @@ title: GRPO：砍掉 Critic 的 PPO 改进版
 published: 2026-07-15
 description: 'GRPO（Group Relative Policy Optimization）的原理：如何用组内相对比较替代价值网络，降低 LLM 对齐训练的显存开销'
 image: ''
-tags: [RL, GRPO, PPO, RLHF, LLM, DeepSeek]
-category: '11-强化学习'
+tags: [LLM, PPO, RLHF]
+category: '12-强化学习'
+order: 13
 draft: false 
 lang: ''
 ---
@@ -65,12 +66,12 @@ $$
 | 参数 | GAE 的 $\lambda$、$\gamma$ | 组大小 $G$ |
 
 :::note
-PPO 用 GAE 做时序差分估计，每个 token 都有独立的优势值。GRPO 由于 reward 只在序列结束时给出，同一个输出里所有 token 共享同一个优势值 $\hat{A}_i$。
+PPO 用 [GAE](/posts/reinforcement-learning/rl_actorcritic/) 做时序差分估计，每个 token 都有独立的优势值。GRPO 由于 reward 只在序列结束时给出，同一个输出里所有 token 共享同一个优势值 $\hat{A}_i$。
 :::
 
 ### 2.3 GRPO 的目标函数
 
-GRPO 的目标函数保留了 PPO 的 clip 机制：
+GRPO 的目标函数保留了 PPO 的裁剪机制（PPO 的完整目标与裁剪动机见 [PPO](/posts/reinforcement-learning/ppo/)）：
 
 $$
 \begin{aligned}

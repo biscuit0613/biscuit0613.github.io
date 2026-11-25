@@ -4,8 +4,8 @@ published: 2026-05-28
 description: '下采样与上采样、高斯金字塔构建与存储量分析、拉普拉斯金字塔残差与无损重建、DoG金字塔近似NLoG/尺度空间关键点检测'
 image: ''
 tags: []
-category: '08-计算机视觉'
-order: 6
+category: '09-计算机视觉'
+order: 7
 draft: false 
 lang: ''
 ---
@@ -72,7 +72,7 @@ $$
 
 其中 $upsample(G^{(i+1)})$ 是对 $G^{(i+1)}$ 进行上采样（插值+高斯模糊）得到的图像.
 
-![alt text](assets/image-5.png)
+![alt text](assets/computer-vision_assets/image-5.png)
 
 ### 拉普拉斯金字塔的特性
 

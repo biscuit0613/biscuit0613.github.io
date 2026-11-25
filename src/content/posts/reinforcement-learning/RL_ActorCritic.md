@@ -3,8 +3,9 @@ title: 'Actor-Critic、A2C 与 A3C：从优势函数到并行采样'
 published: 2026-10-25
 description: '从 REINFORCE 的方差问题出发，梳理 baseline、优势函数、TD 误差与 GAE，并补齐 A2C/A3C 的同步与异步采样'
 image: ''
-tags: [RL, Actor-Critic, A2C, A3C, GAE]
-category: '11-强化学习'
+tags: []
+category: '12-强化学习'
+order: 11
 draft: false
 lang: ''
 ---
@@ -99,7 +100,7 @@ Actor-Critic 用两个网络分工：
 - **Critic** $V_w(s)$：估计状态价值，给 Actor 提供 baseline 或优势。
 - Critic 输入状态 $s_t$，输出标量 $V_w(s_t)$：从该状态起按当前策略继续运行的期望累计回报。
 
-![Actor-Critic 结构示意图（第六讲课件）](image-ac.png)
+![Actor-Critic 结构示意图（第六讲课件）](assets/reinforcement-learning/image-ac.png)
 
 两个损失：
 
@@ -274,7 +275,7 @@ A3C = **Asynchronous Advantage Actor-Critic**。
 
 A3C 的"异步"指的是 **Worker 对全局参数的更新是异步的**，不是 Actor 与 Critic 之间异步，也不是状态与动作之间异步。
 
-![A3C 结构示意图（第六讲课件）](image-a3c.png)
+![A3C 结构示意图（第六讲课件）](assets/reinforcement-learning/image-a3c.png)
 
 - 不需要 Experience Replay Buffer，仍然是 on-policy。
 - 异步更新会带来**参数陈旧**：局部参数可能落后于全局参数；短 rollout 和频繁更新可以让偏差有界。

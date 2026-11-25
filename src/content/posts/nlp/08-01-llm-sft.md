@@ -3,9 +3,9 @@ title: 'LLM 有监督微调：指令微调与数据构建'
 published: 2026-10-20
 description: 'SFT 如何让预训练模型学会遵循指令：指令数据的形式与构建、Self-Instruct、全量微调与灾难性遗忘'
 image: ''
-tags: [NLP, LLM, SFT, Instruction-Tuning, Self-Instruct]
-category: '09-自然语言处理'
-order: 801
+tags: [LLM, Fine-tuning]
+category: '10-自然语言处理'
+order: 18
 draft: false
 lang: ''
 ---
@@ -175,12 +175,12 @@ SFT 的数据分布通常远窄于预训练语料，全量微调可能让模型�
 
 SFT 通常使用 AdamW、较小的学习率（$10^{-5}$ 量级）、1–3 个 epoch，并配合预热和余弦衰减。批次大小受显存限制时可用梯度累加。评估既看目标任务指标，也看通用能力是否退化；对于开放生成任务，常用 LLM-as-a-Judge 或人工评价，指标见 [NLP 评价指标](/posts/nlp/05-01-evaluation-metrics/)。
 
-SFT 之后，模型已经能遵循指令，但回答未必符合人类偏好（更有用、更诚实、更无害）。这一步由 [RLHF 与 PPO](/posts/nlp/09-01-rlhf-ppo/) 或 [DPO](/posts/nlp/09-02-dpo/) 完成。
+SFT 之后，模型已经能遵循指令，但回答未必符合人类偏好（更有用、更诚实、更无害）。这一步由 [RLHF 与 PPO](/posts/nlp/09-01-rlhf-ppo/) 或 [DPO](/posts/reinforcement-learning/09-02-dpo/) 完成。
 
 ## 相关阅读
 
-- 预训练与模型架构：[大模型预训练](/posts/nlp/07-01-llm-architecture/)
+- 预训练与模型架构：[大模型预训练](/posts/nlp/06-08-pretrain-overview/)
 - 参数高效微调：[LoRA 与 QLoRA](/posts/nlp/08-02-peft-lora/)
 - 提示工程与上下文学习：[提示工程](/posts/nlp/12-01-prompt-engineering/)
-- 人类偏好对齐：[RLHF 与 PPO](/posts/nlp/09-01-rlhf-ppo/)、[DPO](/posts/nlp/09-02-dpo/)
+- 人类偏好对齐：[RLHF 与 PPO](/posts/nlp/09-01-rlhf-ppo/)、[DPO](/posts/reinforcement-learning/09-02-dpo/)
 - 生成任务评价：[NLP 评价指标](/posts/nlp/05-01-evaluation-metrics/)

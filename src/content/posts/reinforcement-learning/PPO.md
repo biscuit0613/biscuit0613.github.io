@@ -3,8 +3,9 @@ title: PPO：从策略梯度到 RLHF 的核心优化器
 published: 2026-07-15
 description: 'PPO（Proximal Policy Optimization）的完整推导、Clip 机制的直观理解，以及在 RLHF 中的应用'
 image: ''
-tags: [RL, PPO, RLHF, LLM]
-category: '11-强化学习'
+tags: [LLM, PPO, RLHF]
+category: '12-强化学习'
+order: 12
 draft: false 
 lang: ''
 ---
@@ -19,8 +20,8 @@ PPO（Proximal Policy Optimization）是当前大模型对齐训练中最核心�
 
 本文默认前两篇的结论，只做一个最小回顾，推导请移步：
 
-- 策略梯度定理的完整推导 → [深度学习（六）：策略学习与REINFORCE算法](/posts/RL_PolicyLearning/)
-- Baseline、优势函数、TD 误差与 GAE → [深度学习（七）：Actor-Critic 方法](/posts/RL_ActorCritic/)
+- 策略梯度定理的完整推导 → [深度学习（六）：策略学习与REINFORCE算法](/posts/reinforcement-learning/rl_policylearning/)
+- Baseline、优势函数、TD 误差与 GAE → [深度学习（七）：Actor-Critic 方法](/posts/reinforcement-learning/rl_actorcritic/)
 
 **策略梯度**：目标 $J(\theta)=\mathbb{E}_{\tau\sim\pi_\theta}\big[\sum_t \gamma^t r_t\big]$，梯度为
 
@@ -150,41 +151,14 @@ Critic 告诉你「这个局面值多少分」，Actor 用 Critic 的信息计�
 ```
 
 :::note
-**GAE**：$\hat{A}_t^{\text{GAE}(\lambda)} = \sum_{l=0}^{\infty} (\gamma \lambda)^l \delta_{t+l}$，其中 $\delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)$ 是 TD 误差。$\lambda$ 的偏差-方差调档（$\lambda=0$ 单步 TD、$\lambda=1$ Monte Carlo）详见 [深度学习（七）：Actor-Critic 方法](/posts/RL_ActorCritic/)，PPO 实践中常取 $\lambda \in [0.95, 0.98]$。
+**GAE**：$\hat{A}_t^{\text{GAE}(\lambda)} = \sum_{l=0}^{\infty} (\gamma \lambda)^l \delta_{t+l}$，其中 $\delta_t = r_t + \gamma V(s_{t+1}) - V(s_t)$ 是 TD 误差。$\lambda$ 的偏差-方差调档（$\lambda=0$ 单步 TD、$\lambda=1$ Monte Carlo）详见 [深度学习（七）：Actor-Critic 方法](/posts/reinforcement-learning/rl_actorcritic/)，PPO 实践中常取 $\lambda \in [0.95, 0.98]$。
 :::
 
 ## 三、PPO 在 RLHF 中的应用
 
-### 3.1 RLHF 三阶段
+PPO 在对齐流程中负责第三阶段：先用 SFT 模型初始化策略，用人类偏好训练奖励模型，再以奖励模型的分数为信号用 PPO 优化语言模型。语言模型场景下，状态是已生成的前缀，动作是下一个 token，奖励只在序列结束时给出。为防止策略钻奖励模型的空子（reward hacking），奖励中会加入 KL 惩罚，约束策略不要偏离 SFT 模型太远。
 
-在 ChatGPT / InstructGPT 中，PPO 用在第三阶段：
-
-1. **SFT（Supervised Fine-Tuning）**：用高质量对话数据微调基座模型
-2. **Reward Model**：训练一个奖励模型 $r_\phi(x, y)$，给模型输出打分
-3. **PPO 训练**：用 reward model 作为奖励信号，优化 LLM 策略
-
-### 3.2 LLM 中的 PPO 设定
-
-在 LLM 场景下，强化学习的要素映射为：
-
-- **状态 $s_t$**：输入的 prompt + 已生成的前 $t-1$ 个 token
-- **动作 $a_t$**：生成第 $t$ 个 token（从词表中选择）
-- **策略 $\pi_\theta$**：LLM 本身，输出下一个 token 的概率分布
-- **奖励 $r_t$**：只在序列结束时给出（reward model 打分），中间步 $r_t = 0$
-
-### 3.3 KL 惩罚项
-
-为了防止模型在 PPO 训练中「作弊」（比如生成乱码骗 reward model），PPO 的奖励中额外加入一个 KL 惩罚，约束模型不要偏离 SFT 模型太远：
-
-$$
-R(x, y) = r_\phi(x, y) - \beta \cdot \text{KL}\left(\pi_\theta(y|x) \;\|\; \pi_{\text{SFT}}(y|x)\right)
-$$
-
-其中 $\beta$ 是 KL 惩罚系数，控制偏离程度。
-
-:::tip
-**直觉**：reward model 是人训练的，可能有漏洞。模型可能学会说一些「reward model 喜欢但人类读不懂」的话。KL 惩罚相当于说：「你可以优化，但别跑太远，保持在 SFT 模型的附近」。这就像给模型画了一个安全区。
-:::
+四个模型如何协作、KL 惩罚如何分摊到每个 token、奖励模型如何训练，见 [RLHF 与 PPO](/posts/nlp/09-01-rlhf-ppo/)。
 
 
 ## 四、总结

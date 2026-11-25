@@ -223,14 +223,14 @@
   *Inception 模块结构*（3a 为例）—— 数据经 4 条并行分支后拼接：
   $bold(x)$（上一层输出，如 $28 times 28 times 192$）：
   
-  ┌─ 分支①：Conv($1 times 1$, 64) → ReLU \
-  ├─ 分支②：Conv($1 times 1$, 96) → ReLU → Conv($3 times 3$, 128) → ReLU \
-  ├─ 分支③：Conv($1 times 1$, 16) → ReLU → Conv($5 times 5$, 32) → ReLU \
-  └─ 分支④：Pool($3 times 3$, max, S=1) → Conv($1 times 1$, 32) → ReLU \
+  ┌─ 分支(1)：Conv($1 times 1$, 64) → ReLU \
+  ├─ 分支(2)：Conv($1 times 1$, 96) → ReLU → Conv($3 times 3$, 128) → ReLU \
+  ├─ 分支(3)：Conv($1 times 1$, 16) → ReLU → Conv($5 times 5$, 32) → ReLU \
+  └─ 分支(4)：Pool($3 times 3$, max, S=1) → Conv($1 times 1$, 32) → ReLU \
   $->$ 沿通道拼接（Concat）→ $28 times 28 times 256$
 
-  - 分支②/③ 先用 $1 times 1$ 降维再大核卷积 → *bottleneck 结构*
-  - 分支④ 先 Pool 再 $1 times 1$ → 池化分支变得可学习
+  - 分支(2)/(3) 先用 $1 times 1$ 降维再大核卷积 → *bottleneck 结构*
+  - 分支(4) 先 Pool 再 $1 times 1$ → 池化分支变得可学习
   - 去掉全连接层（全局平均池化替代）→ 参数量仅 ≈ 5M
   - V2/V3 改进：$5 times 5$ → 2 层 $3 times 3$；$3 times 3$ → $1 times 3$ + $3 times 1$ 非对称分解
   → ［详见博客笔记］(/posts/ML/CNN-GooLeNet)

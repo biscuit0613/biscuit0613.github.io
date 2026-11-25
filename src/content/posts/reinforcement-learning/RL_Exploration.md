@@ -3,8 +3,9 @@ title: '探索机制与内在奖励：从 ε-greedy 到 Noisy-TV'
 published: 2026-11-12
 description: '梳理探索—利用权衡、MAB 与后悔值、ε-greedy/乐观初始化/UCB/LCB/Thompson Sampling，以及计数、预测误差、ICM、RND、信息增益和奖励错位'
 image: ''
-tags: [RL, 探索, 内在奖励, UCB, Thompson Sampling, 好奇心]
-category: '11-强化学习'
+tags: []
+category: '12-强化学习'
+order: 8
 draft: false
 lang: ''
 ---
@@ -212,7 +213,7 @@ p(\theta\mid\alpha,\beta)
 =\frac{1}{B(\alpha,\beta)}\theta^{\alpha-1}(1-\theta)^{\beta-1}.
 $$
 
-![Beta 分布随参数变化（第九讲课件）](image-beta.png)
+![Beta 分布随参数变化（第九讲课件）](assets/reinforcement-learning/image-beta.png)
 
 均值和方差为
 
@@ -806,4 +807,4 @@ $$
 10. 为什么评价探索算法时必须分别报告外在奖励与内在奖励？
 11. RL 中的策略探索与机器人物理空间探索有什么区别与联系？
 
-延伸阅读：[主动强化学习、SARSA 与 Q-learning](/posts/reinforcement-learning/rl_activerl/)（ε-greedy 的第一个例子）、[基于模型的强化学习](/posts/reinforcement-learning/rl_modelbased/)（环境模型与 ensemble 分歧）、[信息论](/posts/dl-basics/informationtheory/)（熵）、[KL 散度与交叉熵](/posts/dl-basics/kldivergenceandcrossentropy/)（信息增益）。
+延伸阅读：[主动强化学习、SARSA 与 Q-learning](/posts/reinforcement-learning/rl_activerl/)（ε-greedy 的第一个例子）、[基于模型的强化学习](/posts/reinforcement-learning/rl_modelbased/)（环境模型与 ensemble 分歧）、[信息论](/posts/information-theory/informationtheory/)（熵）、[KL 散度与交叉熵](/posts/information-theory/kldivergenceandcrossentropy/)（信息增益）。

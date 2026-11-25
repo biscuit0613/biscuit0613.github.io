@@ -4,12 +4,13 @@ published: 2026-10-19
 description: '从值函数方法（如DQN）过渡到直接学习策略的方法，策略梯度定理，经典的REINFORCE算法及其优化'
 image: ''
 tags: []
-category: '11-强化学习'
+category: '12-强化学习'
+order: 10
 draft: false 
 lang: ''
 ---
 
-![alt text](image-reinforce.png)
+![alt text](assets/reinforcement-learning/image-reinforce.png)
 
 ## 间接学习(value based，值函数学习)
 

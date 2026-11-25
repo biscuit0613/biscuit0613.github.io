@@ -4,8 +4,8 @@ published: 2026-06-30
 description: '全局阈值分割、Otsu大津法：类内方差与类间方差推导、单阈值扩展到多阈值'
 image: ''
 tags: []
-category: '08-计算机视觉'
-order: 12
+category: '09-计算机视觉'
+order: 19
 draft: false
 lang: ''
 ---

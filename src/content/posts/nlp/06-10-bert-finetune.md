@@ -3,9 +3,9 @@ title: 'BERT 微调实践：情感分析'
 published: 2026-10-20
 description: '以 IMDb 影评情感分析为例，梳理 BERT 微调的数据处理、模型结构、训练策略、评估与常见问题'
 image: ''
-tags: [NLP, BERT, Fine-tuning, Sentiment-Analysis]
-category: '09-自然语言处理'
-order: 609
+tags: [Fine-tuning]
+category: '10-自然语言处理'
+order: 17
 draft: false
 lang: ''
 ---

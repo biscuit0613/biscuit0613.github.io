@@ -4,7 +4,8 @@ published: 2026-05-15
 description: ''
 image: ''
 tags: []
-category: '06-优化算法'
+category: '05-优化理论'
+order: 7
 draft: false 
 lang: ''
 ---
@@ -40,6 +41,6 @@ $$
 
 则称序列 $\{x^{(k)}\}$ 以阶数 $p$ 收敛于 $x^*$。当 $C=0$ 时，称为超线性收敛；当 $C>0$ 时，称为阶数 $p$ 收敛。
 
-![alt text](image-8.png)
+![alt text](assets/optimization/image-8.png)
 
-![alt text](image-9.png)
+![alt text](assets/optimization/image-9.png)

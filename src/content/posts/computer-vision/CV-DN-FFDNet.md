@@ -4,8 +4,8 @@ published: 2026-07-01
 description: 'FFDNet在DnCNN上的两点改进：可调噪声水平图作为输入（推理时σ可控）、下采样子图架构加速计算。DnCNN vs FFDNet对比'
 image: ''
 tags: []
-category: '08-计算机视觉'
-order: 22
+category: '09-计算机视觉'
+order: 28
 draft: false
 lang: ''
 ---

@@ -4,8 +4,8 @@ published: 2026-07-01
 description: 'NLM非局部均值去噪：搜索窗口、相似度权重、加权平均；BM3D两步流程：Block Matching→3D变换→硬阈值/Wiener滤波→聚合；NLM与BM3D对比'
 image: ''
 tags: []
-category: '08-计算机视觉'
-order: 20
+category: '09-计算机视觉'
+order: 26
 draft: false
 lang: ''
 ---

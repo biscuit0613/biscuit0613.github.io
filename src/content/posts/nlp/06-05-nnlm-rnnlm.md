@@ -3,9 +3,9 @@ title: '神经网络语言模型：NNLM 与 RNNLM'
 published: 2026-10-20
 description: '用前馈网络和循环网络估计下一词概率：NNLM 的嵌入、隐藏层与输出层，RNNLM 的隐藏状态递推及其优缺点'
 image: ''
-tags: [NLP, Language-Model, NNLM, RNNLM, Embedding]
-category: '09-自然语言处理'
-order: 605
+tags: [Embedding]
+category: '10-自然语言处理'
+order: 11
 draft: false
 lang: ''
 ---
@@ -113,14 +113,7 @@ $$
 
 ## RNNLM：用隐藏状态携带历史
 
-循环神经网络语言模型（RNNLM）不再截断历史，而是用一个隐藏状态 $\mathbf{h}_i$ 递推地汇总到当前位置为止的全部历史。
-
-RNN 常用于处理序列数据
-
-- 上一时刻的隐藏层状态会作为当前时刻的输入
-- 每个时刻的隐藏层状态都能够保存并传递过去所有词的信息
-- 通过隐藏层状态动态地捕捉整个序列的依赖关系
-- 有效地解决了语言模型中的动态依赖问题
+循环神经网络语言模型（RNNLM）不再截断历史，而是用一个隐藏状态 $\mathbf{h}_i$ 递推地汇总到当前位置为止的全部历史。RNN 的基本结构、计算图展开与训练方式见 [RNN 基础](/posts/deep-learning/rnn-basic/)；这里只写 RNNLM 如何把它接到语言模型上。
 
 ### 输入层：词向量与历史拼接
 
@@ -167,13 +160,13 @@ RNNLM 的关键性质：
 
 ### 训练与评价
 
-训练仍然是对数似然最大化，梯度需要通过时间反向传播（BPTT），见 [RNN 基础](/posts/rnn/rnn-basic/) 和 [BPTT](/posts/rnn/rnn-bptt/)。语言模型常用困惑度（Perplexity, PPL）评价：
+训练仍然是对数似然最大化，梯度需要通过时间反向传播（BPTT），见 [RNN 基础](/posts/deep-learning/rnn-basic/) 和 [BPTT](/posts/deep-learning/rnn-bptt/)。语言模型常用困惑度（Perplexity, PPL）评价：
 
 $$
 \text{PPL} = \exp\left(-\frac{1}{T}\sum_{i=1}^{T}\log P(w_i \mid w_{<i})\right)
 $$
 
-PPL 可以理解为模型在每个位置上的“平均候选词数”，越低越好。具体推导见 [困惑度](/posts/dl-basics/perplexity/)。
+PPL 可以理解为模型在每个位置上的“平均候选词数”，越低越好。具体推导见 [困惑度](/posts/information-theory/perplexity/)。
 
 ### 优点与问题
 
@@ -185,11 +178,11 @@ RNNLM 的优点：
 
 问题：
 
-- **梯度消失/爆炸**：长序列上 BPTT 的梯度不稳定。常用梯度截断缓解，但会削弱长距离建模；更好的方案是 [LSTM/GRU](/posts/rnn/rnn-gru-lstm/) 的门控结构；
+- **梯度消失/爆炸**：长序列上 BPTT 的梯度不稳定。常用梯度截断缓解，但会削弱长距离建模；更好的方案是 [LSTM/GRU](/posts/deep-learning/rnn-gru-lstm/) 的门控结构；
 - **串行计算**：第 $i$ 步依赖第 $i-1$ 步的隐藏状态，无法像 Transformer 那样在训练时并行处理整个序列；
 - **固定容量瓶颈**：所有历史被压缩进固定维度的 $\mathbf{h}_i$，信息量大时会有损失。
 
-这些限制后来由注意力机制和 [Transformer](/posts/transformer/trasformer-attetion/) 解决：自注意力可以直接建模任意两个位置，并在训练时并行。
+这些限制后来由注意力机制和 [Transformer](/posts/deep-learning/trasformer-attetion/) 解决：自注意力可以直接建模任意两个位置，并在训练时并行。
 
 ## 与 Word2Vec 的关系
 
@@ -204,8 +197,8 @@ NNLM 保留了隐藏层，语言模型能力更强；Word2Vec 放弃语言建模
 ## 相关阅读
 
 - n-gram 与平滑：[统计语言模型](/posts/nlp/03-01-language-model/)
-- 困惑度：[困惑度](/posts/dl-basics/perplexity/)
-- RNN 基础与 BPTT：[RNN 基础](/posts/rnn/rnn-basic/)、[BPTT](/posts/rnn/rnn-bptt/)
-- 门控循环网络：[LSTM 与 GRU](/posts/rnn/rnn-gru-lstm/)
+- 困惑度：[困惑度](/posts/information-theory/perplexity/)
+- RNN 基础与 BPTT：[RNN 基础](/posts/deep-learning/rnn-basic/)、[BPTT](/posts/deep-learning/rnn-bptt/)
+- 门控循环网络：[LSTM 与 GRU](/posts/deep-learning/rnn-gru-lstm/)
 - 用预测任务学习静态词向量：[Word2Vec](/posts/nlp/06-02-word2vec/)
 - 上下文相关表示：[ELMo](/posts/nlp/06-06-elmo/)

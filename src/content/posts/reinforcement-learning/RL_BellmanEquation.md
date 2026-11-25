@@ -3,8 +3,8 @@ title: 强化学习（二）：价值函数与贝尔曼方程
 published: 2025-11-02
 description: '从回报的递推关系推导贝尔曼期望方程与贝尔曼最优方程，并在模型已知时用动态规划求解'
 image: ''
-tags: [RL, 贝尔曼方程, 值函数, 动态规划]
-category: '11-强化学习'
+tags: []
+category: '12-强化学习'
 draft: false
 order: 2
 lang: ''
@@ -130,11 +130,11 @@ $$
 \begin{aligned}
 V^\pi(s)
 &=\sum_a\pi(a\mid s)\Big[R(s,a)+\gamma\sum_{s'\in \mathcal{S}}p(s'\mid s,a)V^\pi(s')\Big]
-& &\text{① 平均奖励（正文采用）}\\
+& &\text{(1) 平均奖励（正文采用）}\\
 &=\sum_a\pi(a\mid s)\sum_{s'\in\mathcal{S}}p(s'\mid s,a)\big[R(s,a,s')+\gamma V^\pi(s')\big]
-& &\text{② 转移绑定 ，奖励和s'有关}\\
+& &\text{(2) 转移绑定 ，奖励和s'有关}\\
 &=\sum_a\pi(a\mid s)\sum_{s'\in\mathcal{S}}\sum_{r\in \mathcal{R}(s,a)}p(r,s'\mid s,a)\big[r+\gamma V^\pi(s')\big]
-& &\text{③ 联合分布（最一般）}
+& &\text{(3) 联合分布（最一般）}
 \end{aligned}
 $$
 

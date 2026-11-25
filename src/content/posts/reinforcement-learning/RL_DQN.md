@@ -4,7 +4,8 @@ published: 2026-10-19
 description: '当状态很多或者是连续变量时，传统的表格型 Q-learning 就不再适用，深度 Q 网络（DQN）通过神经网络逼近 Q 函数，解决了大规模强化学习问题。'
 image: ''
 tags: []
-category: '11-强化学习'
+category: '12-强化学习'
+order: 9
 draft: false 
 lang: ''
 ---
@@ -111,4 +112,4 @@ $$
 
 图示如下
 
-![alt text](image-DQN.png)
+![alt text](assets/reinforcement-learning/image-DQN.png)

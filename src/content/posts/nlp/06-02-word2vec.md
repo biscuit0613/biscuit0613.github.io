@@ -3,9 +3,9 @@ title: 'Word2Vec：Skip-gram、CBOW 与负采样'
 published: 2026-10-20
 description: '把词向量学习转化为上下文预测：Skip-gram 与 CBOW 的结构、softmax 的计算瓶颈、负采样与层次 Softmax'
 image: ''
-tags: [NLP, word2vec, Skip-gram, CBOW, Negative-Sampling]
-category: '09-自然语言处理'
-order: 602
+tags: [Embedding]
+category: '10-自然语言处理'
+order: 8
 draft: false
 lang: ''
 ---

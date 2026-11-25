@@ -3,8 +3,9 @@ title: '强化学习、监督学习与无监督学习：三种范式到底差在
 published: 2026-11-12
 description: '从数据来源、监督信号、目标函数与决策方式对比监督学习、无监督学习和强化学习，并说明 RL 内部哪些模块其实是监督/无监督组件'
 image: ''
-tags: [RL, 监督学习, 无监督学习, 学习范式, 对比]
-category: '11-强化学习'
+tags: []
+category: '12-强化学习'
+order: 3
 draft: true
 lang: ''
 ---
@@ -127,7 +128,7 @@ $$
 | RLHF / PPO / GRPO | 强化学习 | 用奖励信号优化生成策略 |
 | DPO | 偏好优化（介于 SL 与 RL 之间） | 直接用偏好对优化策略，不显式训练奖励模型、不做在线采样 |
 
-RLHF 的细节见 [PPO](/posts/reinforcement-learning/ppo/)、[GRPO](/posts/reinforcement-learning/grpo/)、[RLHF 与 PPO](/posts/nlp/09-01-rlhf-ppo/) 和 [DPO](/posts/nlp/09-02-dpo/)。
+RLHF 的细节见 [PPO](/posts/reinforcement-learning/ppo/)、[GRPO](/posts/reinforcement-learning/grpo/)、[RLHF 与 PPO](/posts/nlp/09-01-rlhf-ppo/) 和 [DPO](/posts/reinforcement-learning/09-02-dpo/)。
 
 ## 几个容易混淆的边界案例
 

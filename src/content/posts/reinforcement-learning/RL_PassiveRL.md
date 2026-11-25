@@ -3,10 +3,10 @@ title: 强化学习（三）：被动强化学习与策略评价
 published: 2025-11-02
 description: '模型未知、策略固定时，如何仅从交互样本估计价值——蒙特卡洛法与时序差分 TD(0)'
 image: ''
-tags: [RL, 被动强化学习, 蒙特卡洛, 时序差分]
-category: '11-强化学习'
+tags: []
+category: '12-强化学习'
 draft: false
-order: 3
+order: 5
 lang: ''
 ---
 
@@ -22,11 +22,11 @@ $$
 \begin{aligned}
 V^\pi(s)
 &=\sum_a\pi(a\mid s)\Big[R(s,a)+\gamma\sum_{s'\in \mathcal{S}}p(s'\mid s,a)V^\pi(s')\Big]
-& &\text{① 平均奖励（正文采用）}\\
+& &\text{(1) 平均奖励（正文采用）}\\
 &=\sum_a\pi(a\mid s)\sum_{s'\in\mathcal{S}}p(s'\mid s,a)\big[R(s,a,s')+\gamma V^\pi(s')\big]
-& &\text{② 转移绑定 ，奖励和s'有关}\\
+& &\text{(2) 转移绑定 ，奖励和s'有关}\\
 &=\sum_a\pi(a\mid s)\sum_{s'\in\mathcal{S}}\sum_{r\in \mathcal{R}(s,a)}p(r,s'\mid s,a)\big[r+\gamma V^\pi(s')\big]
-& &\text{③ 联合分布（最一般）}
+& &\text{(3) 联合分布（最一般）}
 \end{aligned}
 $$
 
@@ -157,4 +157,4 @@ $$
 
 但被动 RL 有一个根本局限：**它只能告诉你"当前策略值多少分"，不能告诉你"该怎么改进策略"。** 如果这个策略本身很差，评价得再准也没用。
 
-要真正学到好策略，就必须让策略从固定变成"边交互边改进"——这就进入[主动强化学习](./RL_ActiveRL)：策略不再固定，探索与利用的矛盾也随之登场，并由此得到 SARSA 与 Q-learning 两种经典算法。
+要真正学到好策略，就必须让策略从固定变成"边交互边改进"——这就进入[主动强化学习](/posts/reinforcement-learning/rl_activerl/)：策略不再固定，探索与利用的矛盾也随之登场，并由此得到 SARSA 与 Q-learning 两种经典算法。

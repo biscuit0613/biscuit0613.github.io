@@ -3,9 +3,9 @@ title: '子词分词：BPE、WordPiece 与 SentencePiece'
 published: 2026-10-20
 description: '从 OOV 与形态问题出发，介绍 fastText 的字符 n-gram、BPE 的合并算法、WordPiece 的似然准则与 SentencePiece 的 Unigram 模型'
 image: ''
-tags: [NLP, Tokenizer, BPE, WordPiece, SentencePiece]
-category: '09-自然语言处理'
-order: 604
+tags: [Tokenizer]
+category: '10-自然语言处理'
+order: 10
 draft: false
 lang: ''
 ---
@@ -85,7 +85,7 @@ newest → new est </w>
 widest → wid est </w>
 ```
 
-![BPE 合并过程示意](image-bpe.png)
+![BPE 合并过程示意](assets/nlp/image-bpe.png)
 
 ### 用学到的规则分词(将全词切分为子词)
 

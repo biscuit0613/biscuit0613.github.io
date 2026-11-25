@@ -3,8 +3,9 @@ title: 'VLA 与图强化学习：未知空间自主探索的分层框架'
 published: 2026-11-12
 description: '把单智能体未知空间探索建模为 POMDP，用动态异构图承载结构化信念，用 VLA 提供语义先验，用 Graph Actor-Critic 做长期决策，并整理 PPO、KL 蒸馏与事件触发更新'
 image: ''
-tags: [RL, VLA, Graph RL, POMDP, 自主探索, PPO]
-category: '11-强化学习'
+tags: [PPO]
+category: '12-强化学习'
+order: 16
 draft: true
 lang: ''
 ---
@@ -352,7 +353,7 @@ $$
 
 课程后段的论文案例把这条闭环落成一个"VLM 高层低频推理 + 图 RL 局部高频路点选择 + 事件触发的视觉语义地图更新"的系统，并给出三个组件：
 
-![预测感知测地指导的自主探索框架（第八讲课件）](image-vla-paper.png)
+![预测感知测地指导的自主探索框架（第八讲课件）](assets/reinforcement-learning/image-vla-paper.png)
 
 ### 视觉语义地图
 
@@ -460,4 +461,4 @@ RLHF 的细节见 [PPO：从策略梯度到 RLHF 的核心优化器](/posts/rein
 
 一句话：**VLA 负责"哪里值得去"，Graph RL 负责"哪个选择长期回报最高"，规划器负责"怎么安全到达"；三者用动态图和一致性约束组成一个闭环。**
 
-延伸阅读：[PPO](/posts/reinforcement-learning/ppo/)（Clip 与 KL 约束）、[GRPO](/posts/reinforcement-learning/grpo/)（另一条降低 Critic 开销的路线）、[GCN](/posts/gcn/gcn/)（图节点嵌入的基础）、[信息论](/posts/dl-basics/informationtheory/)（信息增益）、[KL 散度与交叉熵](/posts/dl-basics/kldivergenceandcrossentropy/)（蒸馏项）。
+延伸阅读：[PPO](/posts/reinforcement-learning/ppo/)（Clip 与 KL 约束）、[GRPO](/posts/reinforcement-learning/grpo/)（另一条降低 Critic 开销的路线）、[GCN](/posts/deep-learning/gcn/)（图节点嵌入的基础）、[信息论](/posts/information-theory/informationtheory/)（信息增益）、[KL 散度与交叉熵](/posts/information-theory/kldivergenceandcrossentropy/)（蒸馏项）。

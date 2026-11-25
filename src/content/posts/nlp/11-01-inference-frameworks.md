@@ -3,9 +3,9 @@ title: '大模型推理部署：KV Cache、PagedAttention 与推理框架'
 published: 2026-10-20
 description: '自回归推理的两个阶段、KV Cache 的显存问题、PagedAttention 与连续批处理，以及 vLLM、TGI、TensorRT-LLM、llama.cpp 等框架的选择'
 image: ''
-tags: [NLP, LLM, Inference, vLLM, PagedAttention, Deployment]
-category: '09-自然语言处理'
-order: 1101
+tags: [LLM]
+category: '10-自然语言处理'
+order: 22
 draft: false
 lang: ''
 ---
@@ -21,26 +21,9 @@ lang: ''
 
 ### KV Cache
 
-生成第 $t$ 个 token 时，需要之前所有 token 的 key 和 value。如果每次都重新计算，复杂度会随序列长度平方增长。KV Cache 把历史 key/value 保存在显存中，每步只计算新 token 的 K/V 并追加：
+生成第 $t$ 个 token 时需要历史所有 token 的 K/V。KV Cache 把它们按层保存在显存中，每步只计算新 token 的 K/V 再追加；它的张量形状、显存公式 $M_{\mathrm{KV}}\approx 2LBTh_{kv}d_hs$ 与完整解码流程见 [现代 LLM 组件](/posts/deep-learning/modern-llm-components/) 的 KV Cache 一节。
 
-$$
-\begin{aligned}
-
-\mathbf{k}_t &= \mathbf{x}_t \mathbf{W}_K,
-\mathbf{v}_t = \mathbf{x}_t \mathbf{W}_V &\text{计算新token的key和value}
-\\
-\mathbf{K}_{1:t} &= [\mathbf{K}_{1:t-1}; \mathbf{k}_t],
-\mathbf{V}_{1:t} = [\mathbf{V}_{1:t-1}; \mathbf{v}_t] &\text{追加到历史K/V中}
-\\
-\operatorname{Attn}_t &=
-\operatorname{softmax}\left(
-\frac{\mathbf{q}_t [\mathbf{K}_{1:t}]^T}{\sqrt{d_k}}
-\right)[\mathbf{V}_{1:t}] &\text{计算新token的注意力输出}
-\end{aligned}
-
-$$
-
-KV Cache 的大小与层数、头数、头维度、序列长度和批次大小成正比。长上下文、多并发时，KV Cache 往往比模型权重更占显存。
+对部署来说，关键后果是：Cache 大小随层数、头数、序列长度和批次线性增长，长上下文、多并发时往往比模型权重更占显存。
 
 ## 推理指标
 
@@ -116,7 +99,7 @@ Ollama 在 llama.cpp 等后端之上封装了模型下载、运行和交互，�
 ## 相关阅读
 
 - 量化与蒸馏：[模型压缩：量化与蒸馏](/posts/nlp/11-02-quantization-distillation/)
-- 训练阶段的显存与并行：[大模型训练系统](/posts/nlp/07-02-llm-training-systems/)
-- 模型组件与 KV Cache：[现代 LLM 组件](/posts/transformer/modern-llm-components/)
+- 训练阶段的显存与并行：[大模型训练系统](/posts/deep-learning/07-02-llm-training-systems/)
+- 模型组件与 KV Cache：[现代 LLM 组件](/posts/deep-learning/modern-llm-components/)
 - 推理服务评价：[大语言模型的评价](/posts/nlp/10-03-llm-evaluation/)
 - 低资源微调：[LoRA 与 QLoRA](/posts/nlp/08-02-peft-lora/)

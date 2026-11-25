@@ -116,7 +116,7 @@
 #concept-block(body: [
   $bold(Sigma) bold(w) = lambda bold(w)$ \
   *别名*：主成分分析、Principal Component Analysis、Karhunen-Loève 变换 \
-  *两个视角*：① 最大方差 ② 最小重构误差 \
+  *两个视角*：(1) 最大方差 (2) 最小重构误差 \
   *步骤*：中心化 → 协方差矩阵 → 特征分解 → 前 k 个特征向量 \
   *降维*：$bold(z) = bold(W)^T bold(x)$，$bold(W)$ 为 top-k 特征向量矩阵
 ])

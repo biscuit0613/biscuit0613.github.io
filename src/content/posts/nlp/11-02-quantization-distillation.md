@@ -3,9 +3,9 @@ title: '模型压缩：量化与蒸馏'
 published: 2026-10-20
 description: '用低精度表示权重和激活：均匀量化、粒度与 QAT/PTQ，以及 LLM.int8、GPTQ、SmoothQuant、AWQ 和知识蒸馏'
 image: ''
-tags: [NLP, LLM, Quantization, Distillation, Deployment]
-category: '09-自然语言处理'
-order: 1102
+tags: [LLM]
+category: '10-自然语言处理'
+order: 23
 draft: false
 lang: ''
 ---
@@ -336,6 +336,6 @@ $$
 
 - 推理框架与 KV Cache：[推理框架与部署](/posts/nlp/11-01-inference-frameworks/)
 - QLoRA 中的 4-bit 量化：[LoRA 与 QLoRA](/posts/nlp/08-02-peft-lora/)
-- 训练显存与混合精度：[大模型训练系统](/posts/nlp/07-02-llm-training-systems/)
+- 训练显存与混合精度：[大模型训练系统](/posts/deep-learning/07-02-llm-training-systems/)
 - 模型能力评价：[大语言模型的评价](/posts/nlp/10-03-llm-evaluation/)
-- 知识蒸馏中的概率分布：[KL 散度与交叉熵](/posts/dl-basics/kldivergenceandcrossentropy/)
+- 知识蒸馏中的概率分布：[KL 散度与交叉熵](/posts/information-theory/kldivergenceandcrossentropy/)

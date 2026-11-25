@@ -3,9 +3,9 @@ title: '参数高效微调：LoRA、Adapter 与 Prefix Tuning'
 published: 2026-10-20
 description: '冻结大部分预训练参数，只训练少量新增参数：Prefix Tuning、Adapter、LoRA 的原理、参数量对比与 QLoRA 量化微调'
 image: ''
-tags: [NLP, LLM, PEFT, LoRA, QLoRA, Adapter]
-category: '09-自然语言处理'
-order: 802
+tags: [LLM, LoRA]
+category: '10-自然语言处理'
+order: 19
 draft: false
 lang: ''
 ---
@@ -40,7 +40,7 @@ $$
 
 注意力计算时，真实 token 的 query 可以关注这些前缀，从而在不改变原模型参数的情况下调整行为。
 
-![alt text](image-prefix-tuning.png)
+![alt text](assets/nlp/image-prefix-tuning.png)
 
 前缀长度 $l$ 和维度 $m$ 控制参数量，总参数量约为 $2 \times L \times d \times l$，其中：
 
@@ -56,11 +56,11 @@ $$
 
 Adapter 在 Transformer 的每个子层后插入一个小型瓶颈模块：
 
-![alt text](image-adapter.png)
+![alt text](assets/nlp/image-adapter.png)
 
 每个 Adapter 模块由两个前馈子层组成：
 
-![alt text](image-adapter-inside.png)
+![alt text](assets/nlp/image-adapter-inside.png)
 
 $$
 \mathbf{h}' = \mathbf{h} + f(\mathbf{h}\mathbf{W}_{\text{down}})\mathbf{W}_{\text{up}}
@@ -153,6 +153,6 @@ QLoRA 让 65B 模型可以在单张 48GB GPU 上微调，效果接近 16-bit 全
 ## 相关阅读
 
 - SFT 与指令数据：[LLM 有监督微调](/posts/nlp/08-01-llm-sft/)
-- 模型架构与显存：[大模型预训练](/posts/nlp/07-01-llm-architecture/)、[大模型训练系统](/posts/nlp/07-02-llm-training-systems/)
+- 模型架构与显存：[大模型预训练](/posts/nlp/06-08-pretrain-overview/)、[大模型训练系统](/posts/deep-learning/07-02-llm-training-systems/)
 - 量化与推理优化：[量化、蒸馏与推理优化](/posts/nlp/11-02-quantization-distillation/)
 - 人类偏好对齐：[RLHF 与 PPO](/posts/nlp/09-01-rlhf-ppo/)

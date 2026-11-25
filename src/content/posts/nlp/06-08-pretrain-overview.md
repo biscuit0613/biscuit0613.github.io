@@ -3,9 +3,9 @@ title: '预训练语言模型：四种范式速览'
 published: 2026-10-20
 description: '以教材 6.3 节为框架，把 ELMo、GPT、BERT、BART 放进统一的“结构→预训练目标→下游适配”视角对比，并给出选型直觉'
 image: ''
-tags: [NLP, Pre-training, ELMo, GPT, BERT, BART]
-category: '09-自然语言处理'
-order: 608
+tags: [Pre-training]
+category: '10-自然语言处理'
+order: 14
 draft: false
 lang: ''
 ---
@@ -41,7 +41,7 @@ lang: ''
 
 ## 历史线索
 
-ELMo 证明了大规模无标注语料预训练能学到通用语言知识；GPT 和 BERT 标志着“预训练 - 微调”范式成熟。从表示能力看，encoder-decoder 同时具备双向理解和自回归生成；从训练效率看，decoder-only 结构简单、易于扩展到超大模型，最终成为现代大语言模型的主流架构，具体结构见 [Decoder-only Transformer](/posts/transformer/decoder-only-transformer/)。
+ELMo 证明了大规模无标注语料预训练能学到通用语言知识；GPT 和 BERT 标志着“预训练 - 微调”范式成熟。从表示能力看，encoder-decoder 同时具备双向理解和自回归生成；从训练效率看，decoder-only 结构简单、易于扩展到超大模型，最终成为现代大语言模型的主流架构，具体结构见 [Decoder-only Transformer](/posts/deep-learning/decoder-only-transformer/)。
 
 ## 相关阅读
 
@@ -49,5 +49,5 @@ ELMo 证明了大规模无标注语料预训练能学到通用语言知识；GPT
 - 自回归预训练：[GPT](/posts/nlp/06-08b-gpt/)
 - 掩码预训练：[BERT](/posts/nlp/06-07-bert/)、[BERT 微调实践](/posts/nlp/06-10-bert-finetune/)
 - 去噪 seq2seq 预训练：[BART](/posts/nlp/06-09-bart/)
-- Transformer 结构：[自注意力](/posts/transformer/trasformer-attetion/)
+- Transformer 结构：[自注意力](/posts/deep-learning/trasformer-attetion/)
 - 大模型的指令微调：[LLM 有监督微调](/posts/nlp/08-01-llm-sft/)

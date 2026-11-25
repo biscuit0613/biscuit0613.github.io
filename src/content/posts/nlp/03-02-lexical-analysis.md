@@ -3,9 +3,9 @@ title: '词法分析：分词、命名实体识别与词性标注'
 published: 2026-10-13
 description: '中文分词的歧义与未登录词、最大匹配算法、BIOES 序列标注，以及命名实体识别和词性标注的规则与统计方法'
 image: ''
-tags: [NLP, Tokenization, NER, POS]
-category: '09-自然语言处理'
-order: 302
+tags: [Tokenizer]
+category: '10-自然语言处理'
+order: 2
 draft: false
 lang: ''
 ---
@@ -192,5 +192,5 @@ Time flies like an arrow.
 - 统计语言模型与序列概率：[统计语言模型](/posts/nlp/03-01-language-model/)
 - 句法分析与语义角色标注：[句法分析与语义角色标注](/posts/nlp/03-03-syntax-semantics/)
 - 文本分类、信息抽取与机器翻译：[经典 NLP 任务](/posts/nlp/03-04-classic-tasks/)
-- 知识抽取中的实体、关系与事件：[知识图谱](/posts/nlp/10-01-knowledge-graph/)
+- 知识抽取中的实体、关系与事件：[知识图谱](/posts/knowledge-reasoning/10-01-knowledge-graph/)
 - 序列标注的评价指标：[NLP 评价指标](/posts/nlp/05-01-evaluation-metrics/)

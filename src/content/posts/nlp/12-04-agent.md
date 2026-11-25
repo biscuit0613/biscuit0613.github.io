@@ -3,9 +3,9 @@ title: '基于大语言模型的智能体：规划、记忆与工具调用'
 published: 2026-10-20
 description: '把大模型从“回答问题”变成“执行任务”：智能体的组成、ReAct 循环、函数调用与工具使用、规划与反思、多智能体协作，以及长程任务的可靠性问题'
 image: ''
-tags: [NLP, LLM, Agent, ReAct, Tool-Use]
-category: '09-自然语言处理'
-order: 1204
+tags: [LLM, Agent]
+category: '10-自然语言处理'
+order: 27
 draft: false
 lang: ''
 ---

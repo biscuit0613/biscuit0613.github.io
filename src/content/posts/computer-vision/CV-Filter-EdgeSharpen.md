@@ -1,11 +1,11 @@
 ---
 title: 梯度、边缘检测与图像锐化
 published: 2026-06-28
-description: '一阶/二阶差分与梯度、Roberts/Prewitt/Sobel算子对比、Canny边缘检测四步流程（高斯平滑/NMS/双阈值）、Laplacian锐化、非锐化掩模'
+description: '一阶/二阶差分与梯度、Roberts/Prewitt/Sobel 算子对比、一阶与 Laplacian 锐化'
 image: ''
 tags: []
-category: '08-计算机视觉'
-order: 5
+category: '09-计算机视觉'
+order: 6
 draft: false
 lang: ''
 ---

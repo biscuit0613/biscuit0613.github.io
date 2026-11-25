@@ -4,7 +4,8 @@ published: 2026-05-15
 description: ''
 image: ''
 tags: []
-category: '06-优化算法'
+category: '05-优化理论'
+order: 6
 draft: false 
 lang: ''
 ---
@@ -45,7 +46,7 @@ $$
 
 算法流程
 
-![alt text](image-10.png)
+![alt text](assets/optimization/image-10.png)
 
 关于步长的定理：
 

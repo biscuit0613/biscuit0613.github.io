@@ -4,8 +4,8 @@ published: 2026-06-30
 description: 'Canny边缘检测四步完整流程：高斯平滑、梯度幅值与方向、非极大值抑制、双阈值滞后跟踪；单像素宽二值边缘与分割的关系'
 image: ''
 tags: []
-category: '08-计算机视觉'
-order: 15
+category: '09-计算机视觉'
+order: 18
 draft: false
 lang: ''
 ---

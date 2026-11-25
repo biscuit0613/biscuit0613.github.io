@@ -4,8 +4,8 @@ published: 2026-06-23
 description: 'HS全局平滑假设、能量函数（数据项+平滑项）、欧拉-拉格朗日方程推导、迭代求解、金字塔LK图像扭曲与增量光流、三种光流方法对比总结'
 image: ''
 tags: []
-category: '08-计算机视觉'
-order: 11
+category: '09-计算机视觉'
+order: 9
 draft: false
 lang: ''
 ---

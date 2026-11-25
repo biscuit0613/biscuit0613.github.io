@@ -4,8 +4,8 @@ published: 2026-06-28
 description: 'HOG特征：梯度计算→Cell直方图→Block归一化→特征向量拼接、行人检测应用; LBP特征：原始3×3模式→圆形邻域→均匀模式→旋转不变模式、纹理分类与LBP级联检测'
 image: ''
 tags: []
-category: '08-计算机视觉'
-order: 9
+category: '09-计算机视觉'
+order: 13
 draft: false
 lang: ''
 ---

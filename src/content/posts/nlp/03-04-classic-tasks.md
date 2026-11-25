@@ -3,9 +3,9 @@ title: '经典 NLP 任务：文本分类、信息抽取与机器翻译'
 published: 2026-10-13
 description: '统计时代的文本分类流程、实体/关系/事件抽取，以及机器翻译从规则、统计到神经方法的演进'
 image: ''
-tags: [NLP, Text-Classification, Information-Extraction, Machine-Translation]
-category: '09-自然语言处理'
-order: 304
+tags: []
+category: '10-自然语言处理'
+order: 4
 draft: false
 lang: ''
 ---
@@ -158,7 +158,7 @@ Entity-Arg: GE
 - **闭域事件抽取**：基于预定义的事件类型和论元角色，通常转化为分类或序列标注任务。ACE-2005 是经典的多语言事件抽取数据集。
 - **开域事件抽取**：不预设事件结构，从文本中自动发现事件类型和论元。
 
-事件抽取比实体和关系抽取更复杂，因为一个事件可能跨越多句，论元也可能远离触发词。现代方法常用预训练模型编码文档，再做触发词识别和论元角色分类。知识图谱中的事件抽取与表示见 [知识图谱](/posts/nlp/10-01-knowledge-graph/)。
+事件抽取比实体和关系抽取更复杂，因为一个事件可能跨越多句，论元也可能远离触发词。现代方法常用预训练模型编码文档，再做触发词识别和论元角色分类。知识图谱中的事件抽取与表示见 [知识图谱](/posts/knowledge-reasoning/10-01-knowledge-graph/)。
 
 ## 机器翻译
 
@@ -168,7 +168,7 @@ Entity-Arg: GE
 
 1. **基于规则的方法**：人工编写源语言到目标语言的语法规则和词典，进行词法、句法转换。可解释但规则爆炸，难以覆盖真实语言。
 2. **统计机器翻译**：从双语平行语料中学习翻译概率，核心包括词对齐、翻译模型和语言模型。基于短语的方法把连续短语作为翻译单元，显著提升了流畅度。
-3. **神经机器翻译**：用编码器把源句编码为向量，解码器自回归生成译文。Seq2Seq + 注意力解决了长句对齐问题，Transformer 进一步用自注意力替代 RNN，成为 NMT 的主流架构。相关基础见 [Seq2Seq](/posts/rnn/rnn-seq2seq/) 和 [自注意力](/posts/transformer/trasformer-attetion/)。
+3. **神经机器翻译**：用编码器把源句编码为向量，解码器自回归生成译文。Seq2Seq + 注意力解决了长句对齐问题，Transformer 进一步用自注意力替代 RNN，成为 NMT 的主流架构。相关基础见 [Seq2Seq](/posts/deep-learning/rnn-seq2seq/) 和 [自注意力](/posts/deep-learning/trasformer-attetion/)。
 4. **大模型翻译**：用大规模多语言预训练模型直接生成译文，配合提示工程、上下文示例和术语约束，在通用领域取得很强的效果，但在低资源语言、专业领域和术语一致性上仍需专门优化。
 
 ### 机器翻译的难点
@@ -188,5 +188,5 @@ Entity-Arg: GE
 - 词法分析基础：[词法分析](/posts/nlp/03-02-lexical-analysis/)
 - 句法结构与语义角色：[句法分析与语义角色标注](/posts/nlp/03-03-syntax-semantics/)
 - 文本分类的神经网络模型：[BERT 预训练](/posts/nlp/06-07-bert/)
-- 知识抽取与知识图谱：[知识图谱](/posts/nlp/10-01-knowledge-graph/)
+- 知识抽取与知识图谱：[知识图谱](/posts/knowledge-reasoning/10-01-knowledge-graph/)
 - 分类、回归与生成指标：[NLP 评价指标](/posts/nlp/05-01-evaluation-metrics/)

@@ -3,9 +3,9 @@ title: 'NLP 评价指标：从分类、回归到文本生成'
 published: 2026-10-20
 description: '准确率、混淆矩阵、P/R/F1、宏平均/微平均、ROC-AUC、MAE/RMSE/相关系数，以及 BLEU、ROUGE、BERTScore、COMET 与 LLM-as-a-Judge'
 image: ''
-tags: [NLP, Evaluation, Metrics, BLEU, ROUGE]
-category: '09-自然语言处理'
-order: 501
+tags: [Evaluation]
+category: '10-自然语言处理'
+order: 5
 draft: false
 lang: ''
 ---
@@ -201,7 +201,7 @@ $$
 
 生成任务的输出是一段文本，参考译文或参考摘要往往不止一种写法。评价方法可以分为三类：
 
-1. （早期）基于字符串重叠的统计指标：困惑度,BLEU、ROUGE；
+1. （早期）基于字符串重叠的统计指标：BLEU、ROUGE；
 2. 基于预训练模型的语义指标：BERTScore、COMET；
 3. 基于大模型的评价：LLM-as-a-Judge。
 
@@ -341,7 +341,7 @@ $$
 w_i = \log\frac{N}{n_i + 1}
 $$
 
-![alt text](image-bert-eval.png)
+![alt text](assets/nlp/image-bert-eval.png)
 
 BERTScore 能捕捉语义相似性，但依赖编码器的语言和领域，计算成本也比 n-gram 指标高。
 
@@ -357,7 +357,7 @@ COMET 有两种架构：
 
 让模型直接预测机器译文的质量分数。直接 **回归** 一个人工标注的质量分数，用 MSE 训练
 
-![alt text](image-comet-est.png)
+![alt text](assets/nlp/image-comet-est.png)
 
 1. 预训练编码器  
     分别把三个句子输入跨语言预训练模型，例如 XLM-R，得到 Token 级别的上下文表示。
@@ -376,7 +376,7 @@ COMET 有两种架构：
 
 用 Triplet Margin Loss 训练：
 
-![alt text](image-comet-rank.png)
+![alt text](assets/nlp/image-comet-rank.png)
 
 1. 预训练编码器  
     分别把三个句子输入跨语言预训练模型，例如 XLM-R，得到 Token 级别的上下文表示。
@@ -472,6 +472,6 @@ MT-Bench 等研究表明，GPT-4 的评价与人类评价一致率可以接近�
 ## 相关阅读
 
 - 词向量的内在评价：[词向量的评价](/posts/nlp/05-02-embedding-evaluation/)
-- 交叉熵、KL 散度与困惑度：[KL 散度与交叉熵](/posts/dl-basics/kldivergenceandcrossentropy/)、[困惑度](/posts/dl-basics/perplexity/)
+- 交叉熵、KL 散度与困惑度：[KL 散度与交叉熵](/posts/information-theory/kldivergenceandcrossentropy/)、[困惑度](/posts/information-theory/perplexity/)
 - 机器翻译与文本分类任务：[经典 NLP 任务](/posts/nlp/03-04-classic-tasks/)
 - 大模型评测基准：[大语言模型的评价](/posts/nlp/10-03-llm-evaluation/)

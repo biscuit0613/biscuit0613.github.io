@@ -4,8 +4,8 @@ published: 2026-05-25
 description: '滤波定义、互相关与卷积的区别与联系、Padding策略（Zero/Replicate/Reflect/Circular）、可分离卷积核的复杂度分析、连续卷积→离散累加的推导'
 image: ''
 tags: []
-category: '08-计算机视觉'
-order: 3
+category: '09-计算机视觉'
+order: 4
 draft: false 
 lang: ''
 ---
@@ -73,7 +73,7 @@ padding常见类型
 - **Reflect Padding**：以边界像素为中心进行镜像反射填充。
 - **Circular Padding**：将图像视为周期性，边界像素与对面边界像素相连。
 
-![alt text](assets/image.png)
+![alt text](assets/computer-vision_assets/image.png)
 
 ## 可分离卷积核
 
@@ -83,7 +83,7 @@ padding常见类型
 
 复杂度分析：图片大小 $M\times N$，卷积核大小 $K\times K$，直接卷积复杂度为 $O(MN\times K^2)$，可分离卷积复杂度为 $O(MN\times 2K)$。
 
-![alt text](assets/image-1.png)
+![alt text](assets/computer-vision_assets/image-1.png)
 
 ## 卷积从连续积分变成离散累加乘法的过程
 

@@ -3,8 +3,9 @@ title: '基于模型的强化学习：环境模型、残差动力学与误差传
 published: 2026-11-12
 description: '从系统辨识与监督学习两个视角理解环境模型，整理残差动力学、概率模型与 ensemble，并推导一步预测误差如何在多步 rollout、回报与规划中被放大'
 image: ''
-tags: [RL, Model-Based RL, 环境模型, 残差动力学, 误差传播]
-category: '11-强化学习'
+tags: []
+category: '12-强化学习'
+order: 7
 draft: false
 lang: ''
 ---
@@ -366,7 +367,7 @@ $$
 
 ## 模型、价值与策略的闭环
 
-![环境模型、价值函数、策略之间的六步闭环（第七讲课件）](image-mbrl-loop.png)
+![环境模型、价值函数、策略之间的六步闭环（第七讲课件）](assets/reinforcement-learning/image-mbrl-loop.png)
 
 典型 MBRL 流程是一个六步闭环：
 
@@ -450,4 +451,4 @@ $$
 
 一句话：**MBRL 用监督学习拟合环境，用模型换样本；收益来自内部推演，风险来自误差累积与规划器对模型误差的主动利用。**
 
-延伸阅读：[价值函数与贝尔曼方程](/posts/reinforcement-learning/rl_bellmanequation/)（$V^\pi=r^\pi+\gamma P^\pi V^\pi$ 的来源）、[雅可比矩阵](/posts/math/jacobianmatrix/)（$J_t$ 的定义）、[范数](/posts/math/norm/)（Lipschitz 与误差上界）、[DQN](/posts/reinforcement-learning/rl_dqn/)（模型生成的数据如何喂给 model-free 更新）。
+延伸阅读：[价值函数与贝尔曼方程](/posts/reinforcement-learning/rl_bellmanequation/)（$V^\pi=r^\pi+\gamma P^\pi V^\pi$ 的来源）、[雅可比矩阵](/posts/linear-algebra/jacobianmatrix/)（$J_t$ 的定义）、[范数](/posts/linear-algebra/norm/)（Lipschitz 与误差上界）、[DQN](/posts/reinforcement-learning/rl_dqn/)（模型生成的数据如何喂给 model-free 更新）。

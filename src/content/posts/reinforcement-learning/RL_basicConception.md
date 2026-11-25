@@ -3,8 +3,8 @@ title: 强化学习（一）：MDP 与强化学习基础
 published: 2025-11-02
 description: '从智能体与环境的交互出发，整理状态、动作、奖励、策略、MDP/MRP、马尔可夫性、轨迹与回报的符号体系'
 image: ''
-tags: [RL, 强化学习基础, 马尔可夫决策过程]
-category: '11-强化学习'
+tags: []
+category: '12-强化学习'
 draft: false
 order: 1
 lang: ''

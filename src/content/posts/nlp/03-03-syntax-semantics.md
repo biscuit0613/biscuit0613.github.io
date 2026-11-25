@@ -3,9 +3,9 @@ title: '句法分析与语义角色标注'
 published: 2026-10-13
 description: '短语结构与依存句法、PCFG 的概率建模与消歧，以及围绕谓词论元的语义角色标注'
 image: ''
-tags: [NLP, Parsing, PCFG, Dependency, SRL]
-category: '09-自然语言处理'
-order: 303
+tags: []
+category: '10-自然语言处理'
+order: 3
 draft: false
 lang: ''
 ---
@@ -185,5 +185,5 @@ SRL 在信息抽取、问答、机器翻译和知识图谱构建中都有应用�
 
 - 分词、NER 与词性标注：[词法分析](/posts/nlp/03-02-lexical-analysis/)
 - 文本分类、信息抽取与机器翻译：[经典 NLP 任务](/posts/nlp/03-04-classic-tasks/)
-- 事件抽取与知识图谱构建：[知识图谱](/posts/nlp/10-01-knowledge-graph/)
+- 事件抽取与知识图谱构建：[知识图谱](/posts/knowledge-reasoning/10-01-knowledge-graph/)
 - 句法分析的评价指标：[NLP 评价指标](/posts/nlp/05-01-evaluation-metrics/)

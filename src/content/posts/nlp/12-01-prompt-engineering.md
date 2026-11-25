@@ -3,9 +3,9 @@ title: '提示工程：从手工模板到自动优化'
 published: 2026-10-20
 description: '提示的组成与构建策略、离散提示与连续提示、上下文学习，以及 APO、APE 等自动提示优化方法'
 image: ''
-tags: [NLP, LLM, Prompt-Engineering, In-Context-Learning, APE]
-category: '09-自然语言处理'
-order: 1201
+tags: [LLM]
+category: '10-自然语言处理'
+order: 24
 draft: false
 lang: ''
 ---

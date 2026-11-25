@@ -4,7 +4,8 @@ published: 2026-05-05
 description: '关于凸优化的基础知识，包括凸集、凸函数的定义和性质，以及它们在优化问题中的应用。'
 image: ''
 tags: []
-category: '06-优化算法'
+category: '05-优化理论'
+order: 3
 draft: false 
 lang: ''
 ---
@@ -102,7 +103,7 @@ $$
 
 ## 拉格朗日乘子法与KKT条件
 
-参考：[拉格朗日乘子法与KKT条件](./KKT-condition.md)
+参考：[拉格朗日乘子法与KKT条件](/posts/optimization/kkt-condition/)
 
 这里给出拉格朗日函数
 
@@ -135,11 +136,11 @@ $$
 
 一个问题能是非凸优化问题，可以通过**对偶问题**转化成凹函数，也是一个凸优化问题
 
-![alt text](image-2.png)
+![alt text](assets/optimization/image-2.png)
 
 原问题和对偶问题是相关的，但是并不总是等价，对偶问题的最优值是原问题的一个下界（对于最小化问题）。如果原问题满足某些条件（如 Slater 条件），则**强对偶**性成立，即原问题和对偶问题的最优值相等。
 
-![alt text](image-3.png)
+![alt text](assets/optimization/image-3.png)
 
 slater条件是凸优化和对偶问题是强对偶的充分条件，但不是必要条件。
 

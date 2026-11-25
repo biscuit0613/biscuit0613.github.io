@@ -4,8 +4,8 @@ published: 2026-05-25
 description: '线性平滑：均值滤波/高斯滤波（σ与核尺寸、可分离加速）；非线性平滑：中值/最大/最小滤波；双边滤波：Domain Kernel与Range Kernel联合加权、边缘保持特性'
 image: ''
 tags: []
-category: '08-计算机视觉'
-order: 4
+category: '09-计算机视觉'
+order: 5
 draft: false 
 lang: ''
 ---
@@ -78,7 +78,7 @@ $$
 g(i,j) = \sum_{x=-3\sigma}^{3\sigma} \sum_{y=-3\sigma}^{3\sigma} G(x,y,\sigma) \cdot I(i+x,j+y)
 $$
 
-![alt text](assets/image-2.png)
+![alt text](assets/computer-vision_assets/image-2.png)
 
 性质：
 

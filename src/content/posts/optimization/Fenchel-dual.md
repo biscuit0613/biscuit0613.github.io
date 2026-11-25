@@ -4,7 +4,8 @@ published: 2026-05-15
 description: ''
 image: ''
 tags: []
-category: '06-优化算法'
+category: '05-优化理论'
+order: 5
 draft: false 
 lang: ''
 ---

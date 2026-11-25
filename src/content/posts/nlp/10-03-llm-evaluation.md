@@ -3,9 +3,9 @@ title: '大语言模型的评价：能力维度与基准'
 published: 2026-10-20
 description: '从基础能力、应用能力到安全可靠性：LLM 的评价维度，以及 MMLU、AlpacaEval、Chatbot Arena 等基准和自动评价方法'
 image: ''
-tags: [NLP, LLM, Evaluation, Benchmark, MMLU, Chatbot-Arena]
-category: '09-自然语言处理'
-order: 1003
+tags: [LLM, Evaluation]
+category: '10-自然语言处理'
+order: 21
 draft: false
 lang: ''
 ---
@@ -89,6 +89,6 @@ Chatbot Arena 是一个匿名对抗平台：用户同时向两个匿名模型提
 
 - 分类、回归与生成指标：[NLP 评价指标](/posts/nlp/05-01-evaluation-metrics/)
 - 词向量评价：[词向量的评价](/posts/nlp/05-02-embedding-evaluation/)
-- 知识增强与事实性：[知识增强的大语言模型](/posts/nlp/10-02-knowledge-enhanced-llm/)
-- 偏好对齐：[RLHF 与 PPO](/posts/nlp/09-01-rlhf-ppo/)、[DPO](/posts/nlp/09-02-dpo/)
+- 知识增强与事实性：[知识增强的大语言模型](/posts/knowledge-reasoning/10-02-knowledge-enhanced-llm/)
+- 偏好对齐：[RLHF 与 PPO](/posts/nlp/09-01-rlhf-ppo/)、[DPO](/posts/reinforcement-learning/09-02-dpo/)
 - 推理部署与成本：[推理框架与部署](/posts/nlp/11-01-inference-frameworks/)

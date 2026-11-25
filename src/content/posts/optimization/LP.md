@@ -4,7 +4,8 @@ published: 2026-04-29
 description: '线性规划是运筹学的一个重要分支，用于解决目标函数和约束条件都是线性的优化问题。本文将介绍线性规划的基本概念、数学模型以及求解方法。'
 image: ''
 tags: []
-category: '06-优化算法'
+category: '05-优化理论'
+order: 1
 draft: false 
 lang: ''
 ---
@@ -149,7 +150,7 @@ $$
 
 所以基本解是 $\mathbf{x} = \begin{bmatrix} B^{-1}b \\ 0 \end{bmatrix}$ ，如果满足 $\mathbf{x_B} = B^{-1}b \geq 0$ 则是基本可行解。
 
-![alt text](image.png)
+![alt text](assets/optimization/image.png)
 
 ## LP的基本理论(5条)
 
@@ -170,11 +171,11 @@ $$
 
 ## 单纯形法求解最优解
 
-![alt text](image-1.png)
+![alt text](assets/optimization/image-1.png)
 
 例题：参考博客：[单纯形法求解线性规划](https://www.cnblogs.com/szxspark/p/10262153.html)
 
-![alt text](image-7.png)
+![alt text](assets/optimization/image-7.png)
 
 符号含义：
 

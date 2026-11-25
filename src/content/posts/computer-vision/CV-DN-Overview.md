@@ -4,8 +4,8 @@ published: 2026-07-01
 description: '加性高斯白噪声、泊松噪声、椒盐噪声、真实噪声模型、PSNR与SSIM评价指标、去噪方法分类概览'
 image: ''
 tags: []
-category: '08-计算机视觉'
-order: 19
+category: '09-计算机视觉'
+order: 25
 draft: false
 lang: ''
 ---

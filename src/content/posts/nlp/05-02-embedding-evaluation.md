@@ -3,9 +3,9 @@ title: '词向量的评价与应用（单词分布式表示的评价）：相似
 published: 2026-10-20
 description: '词向量内在评价的两类任务：余弦相似度与词类比，以及常用数据集、评价指标和局限'
 image: ''
-tags: [NLP, Embedding, Evaluation, word2vec, GloVe]
-category: '09-自然语言处理'
-order: 502
+tags: [Embedding, Evaluation]
+category: '10-自然语言处理'
+order: 6
 draft: false
 lang: ''
 ---

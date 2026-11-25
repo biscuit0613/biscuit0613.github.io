@@ -3,9 +3,9 @@ title: 'GloVe：全局共现+局部上下文窗口'
 published: 2026-10-20
 description: '用共现概率的比值构造词向量目标，把全局统计与加权最小二乘结合起来的 GloVe 模型'
 image: ''
-tags: [NLP, GloVe, Embedding, Xo-occurrence]
-category: '09-自然语言处理'
-order: 603
+tags: [Embedding]
+category: '10-自然语言处理'
+order: 9
 draft: false
 lang: ''
 ---

@@ -4,8 +4,8 @@ published: 2026-06-30
 description: '水平集方法简介、快速行进法（Fast Marching Method）、Eikonal方程|∇T|F=1、速度函数设计、测地距离图与分割停止准则'
 image: ''
 tags: []
-category: '08-计算机视觉'
-order: 14
+category: '09-计算机视觉'
+order: 22
 draft: false
 lang: ''
 ---

@@ -3,8 +3,9 @@ title: 'AlphaGo Zero 与 MCTS：搜索、自我对弈与策略价值网络'
 published: 2026-11-19
 description: '按复习模块组织：MCTS 的选择/扩展/回溯/落子与 PUCT、节点上的 N/W/Q/P、1600 次模拟、19×19×17 输入与双头网络、自我对弈样本与损失函数、AlphaGo/Zero/AlphaZero 对照，以及易错点和答题要点'
 image: ''
-tags: [AlphaGo, AlphaGo Zero, MCTS, 自我对弈, 蒙特卡洛树搜索]
-category: '11-强化学习'
+tags: []
+category: '12-强化学习'
+order: 15
 draft: false
 lang: ''
 ---
@@ -84,7 +85,7 @@ $$
 
 一次模拟只扩展一个节点、更新一条路径；1600 次模拟逐步把搜索树的统计量积累起来。
 
-![MCTS 单次模拟的四个阶段：PUCT 选择、叶节点扩展、网络评估、沿路径回溯更新 N/W/Q](image-alphago-mcts.png)
+![MCTS 单次模拟的四个阶段：PUCT 选择、叶节点扩展、网络评估、沿路径回溯更新 N/W/Q](assets/reinforcement-learning/image-alphago-mcts.png)
 
 图中每个椭圆对应一条边上的 $N,W,Q,P$；虚线圆是刚扩展、尚未访问的新节点；网络输出的 $\hat p$ 成为新边的先验，$\hat v$ 沿路径回传。
 
@@ -135,7 +136,7 @@ $\tau$ 是温度参数。自我对弈的前 30 步取 $\tau=1$，鼓励探索；
 
 两个头共享主干参数，联合训练。策略头的输出**只是先验**，服务于 MCTS 的 $P$；真正执行的策略是搜索后的 $\pi$。价值头的输出用于叶节点评估与回溯，替代 2016 版 AlphaGo 的快速走子。
 
-![AlphaGo Zero 网络：输入 17 层棋盘平面，经过残差主干，分为策略头与价值头](image-alphago-net.png)
+![AlphaGo Zero 网络：输入 17 层棋盘平面，经过残差主干，分为策略头与价值头](assets/reinforcement-learning/image-alphago-net.png)
 
 ## 自我对弈与训练
 
@@ -167,7 +168,7 @@ $$
 
 ### 闭环
 
-![AlphaGo Zero 的自我对弈—搜索—训练闭环：网络为 MCTS 供先验与估值，MCTS 产生更好的策略与样本](image-alphago-loop.png)
+![AlphaGo Zero 的自我对弈—搜索—训练闭环：网络为 MCTS 供先验与估值，MCTS 产生更好的策略与样本](assets/reinforcement-learning/image-alphago-loop.png)
 
 闭环的四个环节：
 

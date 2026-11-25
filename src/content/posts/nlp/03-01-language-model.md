@@ -3,9 +3,9 @@ title: '统计语言模型：n-gram 与数据平滑'
 published: 2026-07-18
 description: '语言模型的定义、马尔可夫假设、n-gram 极大似然估计，以及加一、插值、回退、Good-Turing 与 Kneser-Ney 平滑'
 image: ''
-tags: [NLP, n-gram, language-model, Smoothing]
-category: '09-自然语言处理'
-order: 301
+tags: []
+category: '10-自然语言处理'
+order: 1
 draft: false
 lang: ''
 ---
@@ -120,7 +120,7 @@ $$
 = \exp\left(-\frac{1}{N}\sum_{i=1}^{N}\log P(w_i \mid w_{<i})\right)
 $$
 
-困惑度可以理解为模型在每一步“平均要在多少个候选词中犹豫”。困惑度越低，模型对测试数据的预测越好。它本质上是测试集上平均负对数似然（交叉熵）的指数，详细推导见 [困惑度](/posts/dl-basics/perplexity/)。
+困惑度可以理解为模型在每一步“平均要在多少个候选词中犹豫”。困惑度越低，模型对测试数据的预测越好。它本质上是测试集上平均负对数似然（交叉熵）的指数，详细推导见 [困惑度](/posts/information-theory/perplexity/)。
 
 :::note[注意]
 
@@ -242,5 +242,5 @@ n-gram 平滑只能缓解稀疏，无法从根本上解决“未见过的上下�
 
 - 词法分析中的分词与序列标注：[词法分析](/posts/nlp/03-02-lexical-analysis/)
 - 语言模型评价与生成指标：[NLP 评价指标](/posts/nlp/05-01-evaluation-metrics/)
-- 困惑度与交叉熵的推导：[困惑度](/posts/dl-basics/perplexity/)、[KL 散度与交叉熵](/posts/dl-basics/kldivergenceandcrossentropy/)
+- 困惑度与交叉熵的推导：[困惑度](/posts/information-theory/perplexity/)、[KL 散度与交叉熵](/posts/information-theory/kldivergenceandcrossentropy/)
 - n-gram 的神经替代：[NNLM 与 RNNLM](/posts/nlp/06-05-nnlm-rnnlm/)

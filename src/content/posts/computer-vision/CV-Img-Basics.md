@@ -4,7 +4,7 @@ published: 2026-06-28
 description: 'RGB/HSV颜色空间转换、灰度直方图与归一化直方图、直方图均衡化(HE)与自适应直方图均衡化(CLAHE)、伽马校正与动态范围'
 image: ''
 tags: []
-category: '08-计算机视觉'
+category: '09-计算机视觉'
 order: 1
 draft: false
 lang: ''
@@ -88,7 +88,7 @@ s = c \cdot \log(1 + r)\\[1em]
 c = \frac{L-1}{\log(1 + r_{max})}
 $$
 
-![alt text](assets/image-12.png)
+![alt text](assets/computer-vision_assets/image-12.png)
 
 对数曲线分析一下导数即可：
 
@@ -118,7 +118,7 @@ $$
 
 - 线性地扩展（增强）感兴趣的灰度范围，并相对压缩（抑制）不感兴趣的灰度区域
 
-![alt text](image.png)
+![alt text](assets/computer-vision/image.png)
 
 $$
 s = \begin{cases}
@@ -341,7 +341,7 @@ $$
 
 伽马校正改变的是灰度的分布方式：
 
-![alt text](assets/image-13.png)
+![alt text](assets/computer-vision_assets/image-13.png)
 
 - $\gamma < 1$ 灰度级被提升，使图像变亮。此时变换函数位于比例直线之上，且 $\gamma$ 越小，图像越亮
 

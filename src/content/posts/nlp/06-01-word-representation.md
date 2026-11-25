@@ -3,9 +3,9 @@ title: '词向量基础：从 one-hot 到共现矩阵与 SVD'
 published: 2026-10-20
 description: 'one-hot 表示的局限、分布式假设、共现矩阵、PMI/PPMI 加权与奇异值分解降维'
 image: ''
-tags: [NLP, Embedding, SVD, Co-occurrence]
-category: '09-自然语言处理'
-order: 601
+tags: [Embedding]
+category: '10-自然语言处理'
+order: 7
 draft: false
 lang: ''
 ---
@@ -78,30 +78,13 @@ PPMI 矩阵通常比原始共现矩阵更能反映语义关系。
 
 ### SVD 降维
 
-共现矩阵或 PPMI 矩阵仍然是 $V \times V$ 的高维矩阵。奇异值分解（SVD）可以把它分解为：
+共现矩阵或 PPMI 矩阵仍然是 $V \times V$ 的高维矩阵。对它做奇异值分解并保留前 $k$ 个奇异值，得到低秩近似
 
 $$
-\mathbf{C} = \mathbf{U}\mathbf{\Sigma}\mathbf{V}^T
+\mathbf{C} \approx \mathbf{U}_k \mathbf{\Sigma}_k \mathbf{V}_k^T,
 $$
 
-- $\mathbf{U} \in \mathbb{R}^{V \times V}$：左奇异向量矩阵；
-- $\mathbf{\Sigma} \in \mathbb{R}^{V \times V}$：对角矩阵，对角线元素为奇异值，按从大到小排列；
-- $\mathbf{V} \in \mathbb{R}^{V \times V}$：右奇异向量矩阵。
-
-保留前 $k$ 个奇异值及对应的奇异向量，得到低秩近似：
-
-$$
-\mathbf{C} \approx \mathbf{U}_k \mathbf{\Sigma}_k \mathbf{V}_k^T
-$$
-
-其中 $k \ll V$。词 $i$ 的低维表示可以取：
-
-- $\mathbf{U}_k$ 的第 $i$ 行；
-- $\mathbf{U}_k \mathbf{\Sigma}_k^{1/2}$ 的第 $i$ 行，后者会把奇异值的大小纳入表示。
-
-此时词嵌入矩阵为 $\mathbf{E} = \mathbf{U}_k \mathbf{\Sigma}_k^{1/2}$，每个词的向量维度为 $k$。
-
-SVD 的数学细节见 [奇异值与 SVD](/posts/math/singularandsvd/)。
+词嵌入矩阵取 $\mathbf{E} = \mathbf{U}_k \mathbf{\Sigma}_k^{1/2}$（也可直接用 $\mathbf{U}_k$ 的行），每个词的向量维度为 $k \ll V$。SVD 的定义、几何意义与低秩近似的数学细节见 [奇异值与 SVD](/posts/linear-algebra/singularandsvd/)。
 
 ### 为什么 SVD 能得到语义表示
 
@@ -124,4 +107,4 @@ SVD 找到的是矩阵中方差最大的 $k$ 个正交方向。在共现矩阵�
 - 用预测任务训练词向量：[Word2Vec](/posts/nlp/06-02-word2vec/)
 - 全局共现与加权最小二乘：[GloVe](/posts/nlp/06-03-glove/)
 - 子词表示与 OOV：[子词分词](/posts/nlp/06-04-subword-tokenization/)
-- SVD 的数学推导：[奇异值与 SVD](/posts/math/singularandsvd/)
+- SVD 的数学推导：[奇异值与 SVD](/posts/linear-algebra/singularandsvd/)

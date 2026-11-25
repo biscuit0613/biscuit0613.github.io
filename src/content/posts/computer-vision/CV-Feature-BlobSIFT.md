@@ -4,8 +4,8 @@ published: 2026-06-03
 description: '尺度空间分析、LoG与NLoG检测Blob、σ²归一化必要性、SIFT关键点定位（子像素/对比度阈值/边缘响应移除）、方向分配与128维描述子构建、旋转尺度不变性来源'
 image: ''
 tags: []
-category: '08-计算机视觉'
-order: 8
+category: '09-计算机视觉'
+order: 12
 draft: false 
 lang: ''
 ---

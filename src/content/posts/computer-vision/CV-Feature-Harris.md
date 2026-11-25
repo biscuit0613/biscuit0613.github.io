@@ -4,9 +4,9 @@ published: 2026-05-28
 description: '角点定义与数学推导（SSD→泰勒展开→结构张量M→特征值分析）、Harris响应函数R=det-α·tr²、算法流水线、旋转不变性与尺度敏感性'
 image: ''
 tags: []
-category: '08-计算机视觉'
+category: '09-计算机视觉'
 draft: false 
-order: 7
+order: 11
 lang: ''
 ---
 

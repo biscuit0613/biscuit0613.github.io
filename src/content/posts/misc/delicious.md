@@ -3,8 +3,9 @@ title: 好吃的（自用）
 published: 2025-09-02
 description: '工大一小区家属院里的老店，店内菜品记录（仅个人观点）'
 image: ''
-tags: [food]
-category: '美食'
+tags: []
+category: '17-杂记'
+order: 1
 draft: false 
 lang: ''
 ---
@@ -34,7 +35,7 @@ lang: ''
 
 ### 2025.9.2 咖喱鸡柳面
 
-![咖喱鸡柳面](gljp.png)
+![咖喱鸡柳面](assets/misc/gljp.png)
 
 虽然说这个汤的颜色在镜头下有点诡异，但是实物看上去还是相当有食欲的
 
@@ -48,7 +49,7 @@ lang: ''
 
 ### 2025.9.3 重庆小面
 
-![重庆小面](cqxm.webp)
+![重庆小面](assets/misc/cqxm.webp)
 
 位置：学苑楼一楼，进门窗口从右往左数第二个
 
@@ -66,7 +67,7 @@ lang: ''
 
 ### 2025.9.3 土豆泥烤肉拌饭
 
-![土豆泥烤肉拌饭](tdnkrbf.webp)
+![土豆泥烤肉拌饭](assets/misc/tdnkrbf.webp)
 
 有一说一这个名字还是相当的猎奇。（如果不是从正心十楼走楼梯到一楼谁会尝试）
 
@@ -79,7 +80,7 @@ lang: ''
 
 ### 2025.9.4 生煎
 
-![生煎](sj.png)
+![生煎](assets/misc/sj.png)
 
 早餐里难得的选择，给到夯。
 
@@ -89,9 +90,9 @@ lang: ''
 
 店名：猫头鹰炸鸡。藏在居民楼里的一家小店，地点比较隐蔽，可以从工大西苑餐厅的那个门出来，沿着法院街走街边右手边第一个小区进去就是。
 
-![火锅](guo.png)
-![炸鸡](zj.png)
-![猪排和饭卷](zpfj.png)
+![火锅](assets/misc/guo.png)
+![炸鸡](assets/misc/zj.png)
+![猪排和饭卷](assets/misc/zpfj.png)
 
 图片高饱和是因为主包相机忘调白平衡和鲜明度了，糊是因为对焦没对上（
 

@@ -4,8 +4,8 @@ published: 2026-06-30
 description: 'K-means在像素特征空间中的图像分割、特征向量设计（RGB/LAB/LAB+xy）、算法流程（初始化→分配→更新→迭代）、K值选择与空间一致性局限'
 image: ''
 tags: []
-category: '08-计算机视觉'
-order: 17
+category: '09-计算机视觉'
+order: 21
 draft: false
 lang: ''
 ---

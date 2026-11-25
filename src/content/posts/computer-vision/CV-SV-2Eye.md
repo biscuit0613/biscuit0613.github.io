@@ -4,8 +4,8 @@ published: 2026-06-25
 description: ''
 image: ''
 tags: []
-category: '08-计算机视觉'
-order: 11
+category: '09-计算机视觉'
+order: 16
 draft: false 
 lang: ''
 ---
@@ -16,8 +16,8 @@ lang: ''
 
 ## 双目的数学基础：对极几何（Epipolar Geometry）
 
-![alt text](assets/image-9.png)
-![alt text](assets/image-10.png)
+![alt text](assets/computer-vision_assets/image-9.png)
+![alt text](assets/computer-vision_assets/image-10.png)
 
 - $X$：空间点
 - $O_1,O_2$：两个相机的光心

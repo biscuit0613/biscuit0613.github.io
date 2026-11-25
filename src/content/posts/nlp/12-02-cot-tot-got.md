@@ -4,9 +4,9 @@ published: 2026-10-20
 description: '模仿人类思维过
 程的提示构建技术。从逐步推理到树搜索与图结构：思维链、零样本/自动思维链、自一致性、思维树与思维图的原理、代价和适用场景'
 image: ''
-tags: [NLP, LLM, Chain-of-Thought, Tree-of-Thoughts, Reasoning]
-category: '09-自然语言处理'
-order: 1202
+tags: [LLM]
+category: '10-自然语言处理'
+order: 25
 draft: false
 lang: ''
 ---
