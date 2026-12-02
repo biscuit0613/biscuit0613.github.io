@@ -5,7 +5,7 @@ description: '贝叶斯公式与分类流程、朴素贝叶斯的 MNB/BNB/GNB �
 image: ''
 tags: []
 category: '06-机器学习'
-order: 5
+order: 7
 draft: true
 lang: ''
 ---

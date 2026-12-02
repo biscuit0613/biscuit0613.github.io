@@ -5,7 +5,7 @@ description: '决策树，以及熵的应用、信息增益、增益率、基尼
 image: ''
 tags: []
 category: '06-机器学习'
-order: 13
+order: 15
 draft: false 
 lang: ''
 ---
@@ -187,7 +187,7 @@ $$
 **缺点**：
 
 - 容易过拟合（必须剪枝）
-- 对数据微小变化敏感（不稳定，可用 Bagging + 随机森林缓解）
+- 对数据微小变化敏感（不稳定，可用 [Bagging 与随机森林](/posts/machine-learning/ensemble/) 缓解）
 - 贪婪搜索（每步最优不保证全局最优）
 - 偏向于多值特征（ID3 尤其严重）
 - 决策边界是平行于坐标轴的（难以拟合斜线分割）
