@@ -88,7 +88,7 @@ $y_i$ 是样本 $i$ 的类别标签。训练集中样本的真实类别称为真
 
 **ground truth 与 gold standard 的区别**：ground truth 指通过直接观察收集到的真实结果；gold standard（金标准）原是医学上公认最可靠的诊断方法。在机器学习里默认用 ground truth；只有当一个测量可以很好地代表真实结果时，才称它为 gold standard。
 
-**预处理的两个入口**：抽样决定“拿哪些样本”，清洗与变换决定“样本以什么形式进入模型”。前者见 [数据抽样：简单随机、分层、整群与流式](/posts/machine-learning/data-sampling/)，后者见 [数据清洗与特征预处理：缺失、异常与缩放](/posts/machine-learning/data-cleaning/)。
+**预处理的三个入口**：抽样决定“拿哪些样本”，清洗决定“哪些记录保留”，缩放决定“样本以什么形式进入模型”。依次见 [数据抽样：简单随机、分层、整群与流式](/posts/machine-learning/data-sampling/)、[数据清洗：缺失、重复与异常](/posts/machine-learning/data-cleaning/)、[特征缩放：标准化、归一化与稳健缩放](/posts/machine-learning/feature-scaling/)。
 
 ## 标注一致性
 
