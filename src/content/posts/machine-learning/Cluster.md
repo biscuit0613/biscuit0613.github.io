@@ -1,121 +1,176 @@
 ---
-title: 聚类-准则以及常见算法
+title: 聚类基础：距离、准则与评价
 published: 2026-06-21
 description: ''
 image: ''
 tags: []
 category: '06-机器学习'
-order: 19
+order: 24
 draft: false 
 lang: ''
 ---
 
-聚类：无监督。给定样本，根据样本的邻近关系等分析其分布的内在结构
+聚类是无监督学习：样本没有标签，只能依据样本间的邻近关系与分布结构划分簇。它要回答三个问题：什么叫“近”（距离度量）、什么叫“分得好”（准则函数）、怎么判断划分质量（评价指标）。具体算法见文末一览。
+
+## 距离与相似度
+
+设样本 $\mathbf{x},\mathbf{y}\in\mathbb{R}^d$。
+
+**闵可夫斯基距离**：
+
+$$
+d_p(\mathbf{x},\mathbf{y})=\left(\sum_{i=1}^d |x_i-y_i|^p\right)^{1/p},\quad p\ge 1
+$$
+
+- $p=1$：曼哈顿距离（L1）
+- $p=2$：欧氏距离（L2），最常用
+- $p\to\infty$：切比雪夫距离，$\max_i |x_i-y_i|$
+
+**余弦相似度**：
+
+$$
+\cos(\mathbf{x},\mathbf{y})=\frac{\mathbf{x}^T\mathbf{y}}{\|\mathbf{x}\|\,\|\mathbf{y}\|},
+\qquad d_{\cos}=1-\cos(\mathbf{x},\mathbf{y})
+$$
+
+只看向量方向，不看长度，适合文本、Embedding 等高维稀疏数据。严格来说余弦距离不满足三角不等式，不是度量（metric）。
+
+**马氏距离**：
+
+$$
+d_M(\mathbf{x},\mathbf{y})=\sqrt{(\mathbf{x}-\mathbf{y})^T\boldsymbol{\Sigma}^{-1}(\mathbf{x}-\mathbf{y})}
+$$
+
+用协方差 $\boldsymbol{\Sigma}$ 消除特征量纲与相关性；$\boldsymbol{\Sigma}=\mathbf{I}$ 时退化为欧氏距离。
+
+**Jaccard 距离**（集合或二元特征）：
+
+$$
+J(A,B)=\frac{|A\cap B|}{|A\cup B|},\qquad d_J=1-J(A,B)
+$$
+
+:::tip
+
+距离对量纲敏感。聚类前通常先做 Z-score 标准化，否则数值范围大的特征会主导距离。
+
+:::
 
 ## 准则函数
 
-### 误差平方和准则（SSE , $J_e$）
+准则函数把“聚类质量”变成一个可优化的数，不同准则对应不同算法族。
 
-定义：每个样本到其所属聚类中心（均值）的欧氏距离平方和。
+### 误差平方和（SSE）
+
+给定划分 $C_1,\dots,C_k$ 与簇中心 $\boldsymbol{\mu}_i$：
 
 $$
-J_e = \sum_{i=1}^k \sum_{\mathbf{x} \in C_i} \|\mathbf{x} - \boldsymbol{\mu}_i\|^2
+J_e=\sum_{i=1}^k\sum_{\mathbf{x}\in C_i}\|\mathbf{x}-\boldsymbol{\mu}_i\|^2
 $$
 
-类内越紧凑（距离中心越近），误差平方和越小，聚类效果越好。K-means算法就是基于该准则的。
+类内越紧凑，$J_e$ 越小。K-Means 直接最小化它。注意 $J_e$ 会随簇数 $k$ 单调下降，不能只用它比较不同 $k$ 的划分。
 
 ### 散布矩阵准则
 
-参考特征选择中的散布矩阵定义，类内散布矩阵$S_w$衡量同一类别内部样本的聚集程度，类间散布矩阵$S_b$衡量不同类别中心之间的分散程度。由此衍生出以下准则：
+把聚类产生的簇当作伪类别，可以套用特征选择中的类内/类间散布矩阵 $S_w,S_b$（定义见 [可分性准则与特征选择](/posts/machine-learning/featureselection/)）：
 
-- **类内散布与类间散布之比**：$J_1 = \text{tr}(S_w^{-1}S_b)$。该指标越大，说明类内越紧凑，类间越分散，聚类效果越好。
-- **行列式准则**：$J_d = |S_w|$。该指标越小，说明类内越紧凑，聚类效果越好。
+$$
+J_1=\operatorname{tr}(S_w^{-1}S_b)\ \text{越大越好},\qquad
+J_d=|S_w|\ \text{越小越好}
+$$
+
+$J_1$ 大表示类间分散、类内紧凑；$|S_w|$ 小表示类内散布椭球的体积小。这里的类别标签来自聚类本身，所以指标只用于比较同一数据上的不同划分。
 
 ### 大间隔准则
 
-其核心思想类似于SVM，希望不同聚类之间能有较大的“间隔”（Margin）。
+借鉴 SVM 的思想：不仅要求类内紧凑，还要求不同簇之间存在尽可能大的间隔（margin）。对应的最大间隔聚类通常要解非凸优化，是聚类与判别式学习结合的一条路线。
 
-## 聚类算法
+## 聚类评价
 
-### 层次聚类
+### 外部指标
 
-自底向上（凝聚式）或自顶向下（分裂式）。不需要预先指定聚类数，但对噪声敏感，且无法修正早期的错误合并/分割。
+有真实标签（或人工标注的 benchmark）时，用真实划分 $U$ 与聚类结果 $V$ 的一致程度评价。设 $n_{ij}=|U_i\cap V_j|$，$a_i=|U_i|=\sum_j n_{ij}$，$b_j=|V_j|=\sum_i n_{ij}$。
 
-算法步骤：
-
-输入：样本集合 $\{\mathbf{x}_1, \mathbf{x}_2, \ldots, \mathbf{x}_n\}$，距离度量（如欧氏距离），目标聚类数 $c$。
-
-1. 初始时每个样本自成一类,当前类别数 $c' = n$。
-2. 每次合并最相似的两个类 $c' \leftarrow c' - 1$，判断“最接近”的标准
-   - 两个类中最近样本的距离最小
-   - 或两个类中心（均值）的欧氏距离最小。
-
-优点
-
-- 不需要初始化聚类中心，结果具有确定性（不受初始值影响），且可以生成树状图（Dendrogram）便于观察层次结构。
-
-缺点
-
-- 计算量较大（特别是每轮寻找最近两类的过程），且本质上是贪心优化，一旦合并无法撤销。
-
-### K-means
-
-直接对误差平方和准则 $J_e$ 进行迭代贪心搜索。
-
-算法步骤（两步迭代直至收敛）：
-
-输入：样本集合 $\{\mathbf{x}_1, \mathbf{x}_2, \ldots, \mathbf{x}_n\}$，目标聚类数 $c$。
-
-1. 先初始化 $c$ 个聚类中心 $\{\boldsymbol{\mu}_1, \boldsymbol{\mu}_2, \ldots, \boldsymbol{\mu}_c\}$（如随机选择样本点或使用K-means++算法）。
-2. 分配（E步思想）：固定当前的 c 个聚类中心 $\boldsymbol{\mu}_i$，依次计算每个样本到各聚类中心的距离，并将其分配给最近的聚类。
-3. 更新（M步思想）：固定当前的划分，对于每一个聚类 $C_i$，重新计算该类内样本的均值，作为新的聚类中心 $\boldsymbol{\mu}_i$。
-
-4. 收敛判断：新旧聚类中心的变化小于某个阈值，或达到最大迭代次数。
-
-缺点
-
-- 聚类结果高度依赖初始聚类中心的选择。不同的初始中心会收敛到不同的局部最优解
-
-### EM算法+GMM(Gaussian Mixture Model)
-
-基于概率分布的软聚类（每个样本以一定概率属于某个类）。
-
-GMM: 假设数据 $\mathbf{x}$ 由多个(M个)高斯分布混合生成，**每个高斯分布对应一个聚类**。每个样本属于每个聚类的概率由该样本在对应高斯分布下的概率密度函数值决定。
+**Rand 指数**统计样本对是否被两种划分一致地放在同簇或异簇：
 
 $$
-p(\mathbf{x}) = \sum_{i=1}^M a_i \mathcal{N}(\mathbf{x} | \boldsymbol{\mu}_i, \Sigma_i)\\
-a_i \geq 0, \sum_{i=1}^M a_i = 1
+\text{RI}=\frac{a+b}{\binom{n}{2}}
 $$
 
-引入隐变量 $Y=\{y_1, y_2, \ldots, y_n\},y_i=1\dotsb,M$，其中 $y_j$ 表示样本 $\mathbf{x}_j$ 属于哪个聚类，先猜一组参数 $\theta^{(0)}=\{a_i, \boldsymbol{\mu}_i, \Sigma_i\},i=1,\ldots,M$，用$\theta^{(j)}_k$表示第j轮迭代的，属于第k个聚类的参数，然后迭代优化：
+其中 $a$ 是在 $U$ 与 $V$ 中都属于同一组的样本对数，$b$ 是在两者中都属于不同组的样本对数。RI 在随机划分下也会偏高，因此常用调整版。
 
-EM算法步骤(针对GMM):
+**调整 Rand 指数（ARI）**：
 
-1. E步：利用上一轮的旧参数，计算每个样本 $\mathbf{x}_j$ 属于每个聚类的后验概率（责任度）：
+$$
+\text{ARI}=
+\frac{\sum_{ij}\binom{n_{ij}}{2}
+-\frac{\left(\sum_i\binom{a_i}{2}\right)\left(\sum_j\binom{b_j}{2}\right)}{\binom{n}{2}}}
+{\frac12\left[\sum_i\binom{a_i}{2}+\sum_j\binom{b_j}{2}\right]
+-\frac{\left(\sum_i\binom{a_i}{2}\right)\left(\sum_j\binom{b_j}{2}\right)}{\binom{n}{2}}}
+$$
 
-    $$
-    P(m|\mathbf{x_t},\theta^{(i)}) = \frac{a_m^{(i)} \mathcal{N}(\mathbf{x}_t | \theta_m^{(i)})}{\sum_{j=1}^M a_j^{(i)} \mathcal{N}(\mathbf{x}_t | \theta_j^{(i)})}
-    $$
+完美一致为 $1$，随机划分的期望为 $0$，可以取负值。
 
-2. M步：根据责任度更新参数:
-    - 更新混合系数 $a_m^{(i+1)}$：
-    $$
-    a_m^{(i+1)} = \frac{1}{n} \sum_{t=1}^n P(m|\mathbf{x}_t, \theta^{(i)})
-    $$
-    - 更新均值(各类中心) $\boldsymbol{\mu}_m^{(i+1)}$：
-    $$
-    \boldsymbol{\mu}_m^{(i+1)} = \frac{\sum_{t=1}^n P(m|\mathbf{x}_t, \theta^{(i)}) \mathbf{x}_t}{\sum_{t=1}^n P(m|\mathbf{x}_t, \theta^{(i)})}
-    $$
-    - 更新协方差矩阵 $\Sigma_m^{(i+1)}$：
-    $$
-    \Sigma_m^{(i+1)} = \frac{\sum_{t=1}^n P(m|\mathbf{x}_t, \theta^{(i)}) (\mathbf{x}_t - \boldsymbol{\mu}_m^{(i+1)})(\mathbf{x}_t - \boldsymbol{\mu}_m^{(i+1)})^T}{\sum_{t=1}^n P(m|\mathbf{x}_t, \theta^{(i)})}
-    $$
+**归一化互信息（NMI）**：
 
-可以把 K-means 看作是 GMM + EM 的一个极端特例：
+$$
+\text{NMI}(U,V)=\frac{I(U;V)}{\sqrt{H(U)H(V)}}
+$$
 
-| 对比维度    | K-means                                  | GMM + EM                                      |
-| ----------- | ---------------------------------------- | --------------------------------------------- |
-| E步（分配） | 硬划分：样本只给最近的中心（责任为0或1） | 软划分：样本按概率分配给所有高斯（责任为0~1） |
-| M步（更新） | 普通算术平均（所有样本一视同仁）         | 加权平均（责任大的样本说了算）                |
-| 聚类形状    | 只能画圆形/球形（各向同性）              | 可以画任意方向的椭圆（协方差矩阵决定）        |
-| 输出结果    | 只给类别标签                             | 给出属于每个类的概率，信息更丰富              |
+$I$ 是互信息，$H$ 是熵。取值 $[0,1]$，$1$ 表示两种划分完全一致。也有使用 $\frac{2I}{H(U)+H(V)}$ 的变体，比较时注意口径。
+
+:::tip
+
+外部指标需要真实标签，真实聚类任务通常没有；它主要用于算法评测、调参与教学实验。Purity（每个簇取多数类后统计正确率）虽然直观，但簇数越多越容易偏高，不能单独使用。
+
+:::
+
+### 内部指标
+
+没有标签时，只能利用簇内紧凑度与簇间分离度。
+
+**轮廓系数**：对样本 $i$，设
+
+$$
+a(i)=\frac{1}{|C_i|-1}\sum_{j\in C_i,j\ne i}\|\mathbf{x}_i-\mathbf{x}_j\|
+$$
+
+为到同簇其他样本的平均距离，
+
+$$
+b(i)=\min_{l\ne i}\frac{1}{|C_l|}\sum_{j\in C_l}\|\mathbf{x}_i-\mathbf{x}_j\|
+$$
+
+为到最近的其他簇的平均距离，则
+
+$$
+s(i)=\frac{b(i)-a(i)}{\max\{a(i),b(i)\}}
+$$
+
+整体轮廓系数取所有样本的均值，范围 $[-1,1]$，越大越好。单样本簇约定 $s(i)=0$。
+
+**Davies-Bouldin 指数**：设 $s_i$ 为簇 $C_i$ 内样本到质心 $\mathbf{c}_i$ 的平均距离，
+
+$$
+\text{DB}=\frac1k\sum_{i=1}^k\max_{j\ne i}\frac{s_i+s_j}{\|\mathbf{c}_i-\mathbf{c}_j\|}
+$$
+
+越小越好。它偏好簇内紧凑、簇间中心远离的划分。
+
+**Dunn 指数**：
+
+$$
+\text{DI}=
+\frac{\min_{i\ne j}\min_{\mathbf{x}\in C_i,\mathbf{y}\in C_j}\|\mathbf{x}-\mathbf{y}\|}
+{\max_l\max_{\mathbf{x},\mathbf{y}\in C_l}\|\mathbf{x}-\mathbf{y}\|}
+$$
+
+即最小簇间距离与最大簇内直径之比，越大越好。计算需要样本对的极值，复杂度较高。
+
+## 算法一览
+
+| 算法 | 簇的形状 | 是否需预先给定 $k$ | 归属方式 | 典型复杂度 |
+| --- | --- | --- | --- | --- |
+| [K-Means](/posts/machine-learning/cluster-kmeans/) | 凸、近似球形 | 是 | 硬划分 | $O(nkd)$/轮 |
+| [层次聚类](/posts/machine-learning/cluster-hierarchical/) | 取决于 linkage | 否（可切树） | 硬划分 | $O(n^3)$ 朴素 |
+| [DBSCAN](/posts/machine-learning/cluster-density/) | 任意形状，含噪声 | 否 | 硬划分 | $O(n\log n)$～$O(n^2)$ |
+| [GMM + EM](/posts/machine-learning/cluster-gmm/) | 椭圆（协方差决定） | 是（成分数） | 软划分（概率） | $O(nMd^2)$/轮 |

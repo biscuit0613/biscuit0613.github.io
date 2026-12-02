@@ -5,7 +5,7 @@ description: 'PCA（Principal Component Analysis）是一种常用的降维技�
 image: ''
 tags: []
 category: '06-机器学习'
-order: 15
+order: 16
 draft: false 
 lang: ''
 ---
