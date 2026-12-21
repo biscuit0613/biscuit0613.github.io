@@ -1,3 +1,15 @@
+interface SwupInstance {
+	hooks: {
+		on: (
+			event: string,
+			handler: (visit: { to: { url: string } }) => void,
+			options?: { before?: boolean },
+		) => void;
+	};
+	navigate: (url: string, options?: { history?: boolean }) => unknown;
+	preload?: (url: string) => void;
+}
+
 declare global {
 	interface HTMLElementTagNameMap {
 		"table-of-contents": HTMLElement & {
@@ -7,7 +19,7 @@ declare global {
 
 	interface Window {
 		// Define swup type directly since @swup/astro doesn't export AstroIntegration
-		swup: any;
+		swup: SwupInstance;
 		pagefind: {
 			search: (query: string) => Promise<{
 				results: Array<{
