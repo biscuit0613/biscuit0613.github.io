@@ -10,7 +10,7 @@ draft: false
 lang: ''
 ---
 
-YARN（Yet Another Resource Negotiator）把 Hadoop 1.0 中 JobTracker 的职责拆成“集群资源管理”和“单个作业管理”两部分。它让 MapReduce 不再是集群上唯一的计算框架，Spark、Tez、Flink 等都可以共享同一个集群。
+YARN（Yet Another Resource Negotiator）把 Hadoop 1.0 中 JobTracker 的职责拆成“集群资源管理”和“单个作业管理”两部分。它让 MapReduce 不再是集群上唯一的计算框架，[Spark](/posts/big-data/spark/)、Tez、Flink 等都可以共享同一个集群。
 
 ## Hadoop 1.0 的问题
 

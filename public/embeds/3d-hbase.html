@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D HBase 数据模型交互可视化</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- OrbitControls r128 -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: #070b14;
+      color: #e2e8f0;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* 全屏 3D 画布层 */
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      background: radial-gradient(circle at 42% 48%, #10192e 0%, #070b14 75%, #04070d 100%);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+    #canvas-container canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+    /* 3D 空间浮动标签 */
+    .axis-label {
+      position: absolute;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+      transition: opacity 0.15s ease;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+    }
+    /* 毛玻璃面板通用样式 */
+    .glass-panel {
+      background: rgba(11, 17, 32, 0.76);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(51, 65, 85, 0.75);
+      box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.65);
+    }
+    /* 自定义滚动条 */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(71, 85, 105, 0.7);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.9);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 全屏底层 3D WebGL 画布容器 -->
+  <div id="canvas-container">
+    <!-- 3D 空间坐标轴与刻度浮动标签层 -->
+    <div id="labels-layer" class="fixed inset-0 overflow-hidden pointer-events-none z-10"></div>
+  </div>
+
+  <!-- 悬浮 HUD UI 层 (外层 pointer-events-none 确保空白区域可直接拖拽旋转 3D 画布) -->
+  <div class="fixed inset-0 z-20 pointer-events-none flex flex-col justify-between p-3 sm:p-4">
+
+    <!-- 顶部悬浮导航与视角切换栏 -->
+    <header class="glass-panel pointer-events-auto rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/25 shrink-0">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white">HBase 三维稀疏数据模型</h1>
+            <span class="hidden md:inline-block text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              Sorted Map (X, Y, Z)
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">
+            X 轴列族列 · Y 轴 RowKey 字典序 · Z 轴 Timestamp 多版本
+          </p>
+        </div>
+      </div>
+
+      <!-- 预设视角与最新过滤控制组 -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <div class="flex items-center gap-1 bg-slate-950/75 p-1 rounded-xl border border-slate-800/90">
+          <button id="btn-view-3d" onclick="setCameraPreset('3d')" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all bg-cyan-600 text-white shadow-sm cursor-pointer">
+            3D 透视
+          </button>
+          <button id="btn-view-xy" onclick="setCameraPreset('xy')" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer">
+            俯视 XY (传统表视角)
+          </button>
+          <button id="btn-view-yz" onclick="setCameraPreset('yz')" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer">
+            侧视 YZ (时间版本演化)
+          </button>
+          <button id="btn-view-xz" onclick="setCameraPreset('xz')" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer">
+            正视 XZ (单行多列版本)
+          </button>
+        </div>
+
+        <label class="flex items-center gap-1.5 bg-slate-950/75 border border-slate-800/90 rounded-xl px-2.5 py-1.5 cursor-pointer hover:border-cyan-500/40 transition">
+          <input type="checkbox" id="toggle-latest-only" onchange="applyFilters()" class="w-3.5 h-3.5 accent-cyan-500 rounded cursor-pointer" />
+          <span class="text-xs text-slate-200 font-medium">仅看最新版本 (Latest)</span>
+        </label>
+
+        <button onclick="resetFiltersAndView()" class="px-2.5 py-1.5 rounded-xl bg-slate-950/75 border border-slate-800/90 text-xs text-slate-400 hover:text-cyan-300 hover:border-slate-700 transition cursor-pointer" title="重置视角与筛选">
+          重置
+        </button>
+      </div>
+    </header>
+
+    <!-- 中间左右两侧悬浮卡片区 -->
+    <div class="flex-1 flex flex-col md:flex-row items-start justify-between gap-3 my-3 overflow-hidden">
+
+      <!-- 左侧悬浮图例与维度切片面板 -->
+      <aside class="glass-panel pointer-events-auto w-full md:w-64 rounded-2xl p-3.5 space-y-3 shrink-0 hidden sm:block">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">列族颜色与稀疏统计</span>
+          <span id="sparsity-badge" class="font-mono text-[11px] font-semibold text-cyan-400">--%</span>
+        </div>
+
+        <div class="space-y-1.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="flex items-center gap-2 text-slate-200">
+              <span class="w-2.5 h-2.5 rounded-sm bg-cyan-400 inline-block shadow shadow-cyan-400/50"></span>
+              CF: <code class="font-mono text-cyan-300">info</code>
+            </span>
+            <span class="text-[11px] text-slate-400">基本信息列族</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="flex items-center gap-2 text-slate-200">
+              <span class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block shadow shadow-amber-400/50"></span>
+              CF: <code class="font-mono text-amber-300">score</code>
+            </span>
+            <span class="text-[11px] text-slate-400">成绩指标列族</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="flex items-center gap-2 text-slate-200">
+              <span class="w-2.5 h-2.5 rounded-sm bg-emerald-400 inline-block shadow shadow-emerald-400/50"></span>
+              CF: <code class="font-mono text-emerald-300">ext</code>
+            </span>
+            <span class="text-[11px] text-slate-400">动态扩展列族</span>
+          </div>
+        </div>
+
+        <div class="pt-2.5 border-t border-slate-800/80 space-y-2.5">
+          <label class="flex items-center justify-between text-xs text-slate-300 cursor-pointer">
+            <span>显示稀疏空槽参考网格</span>
+            <input type="checkbox" id="toggle-sparse-grid" checked onchange="toggleSparseGrid()" class="w-3.5 h-3.5 accent-cyan-500 rounded cursor-pointer" />
+          </label>
+
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">按 RowKey (Y 轴) 切片:</label>
+            <select id="filter-rowkey" onchange="applyFilters()" class="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500">
+              <option value="ALL">全部 RowKey (全局 Scan)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">按 Column Family (X 轴) 切片:</label>
+            <select id="filter-cf" onchange="applyFilters()" class="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500">
+              <option value="ALL">全部列族 (info, score, ext)</option>
+              <option value="info">info (基本信息)</option>
+              <option value="score">score (成绩指标)</option>
+              <option value="ext">ext (动态扩展)</option>
+            </select>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 右侧悬浮 Cell 底层结构检查器 & Put 写入模拟器 -->
+      <aside class="pointer-events-auto w-full md:w-80 lg:w-[340px] max-h-full overflow-y-auto space-y-3 pr-0.5 ml-auto">
+
+        <!-- 1. Cell 底层结构检查器 -->
+        <div class="glass-panel rounded-2xl p-3.5">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-xs font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+              Cell 底层结构检查器
+            </h2>
+            <span id="selected-status" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800/90 text-slate-400">未锁定</span>
+          </div>
+
+          <div id="cell-inspector-empty" class="text-[11px] text-slate-400 py-3.5 px-2 text-center border border-dashed border-slate-700/80 rounded-xl leading-relaxed">
+            悬停或点击 3D 空间中的任意彩色方块，<br/>投射 X/Y/Z 坐标辅助线并查看 HFile 物理 KeyValue 结构。
+          </div>
+
+          <div id="cell-inspector-content" class="hidden space-y-2.5">
+            <!-- 三维坐标卡 -->
+            <div class="grid grid-cols-3 gap-1.5">
+              <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-2">
+                <div class="text-[10px] text-slate-500">Y · RowKey</div>
+                <div id="insp-rowkey" class="font-mono text-xs font-semibold text-rose-400 mt-0.5 truncate">-</div>
+              </div>
+              <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-2">
+                <div class="text-[10px] text-slate-500">X · CF:Col</div>
+                <div id="insp-col" class="font-mono text-xs font-semibold text-cyan-400 mt-0.5 truncate">-</div>
+              </div>
+              <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-2">
+                <div class="text-[10px] text-slate-500">Z · Version</div>
+                <div id="insp-ver" class="font-mono text-xs font-semibold text-amber-400 mt-0.5 truncate">-</div>
+              </div>
+            </div>
+
+            <!-- 键值明细 -->
+            <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2.5 space-y-1.5 text-[11px]">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Column Family:</span>
+                <span id="insp-cf" class="font-mono text-slate-200 font-medium">-</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Qualifier:</span>
+                <span id="insp-cq" class="font-mono text-slate-200 font-medium">-</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-400">Timestamp:</span>
+                <span id="insp-ts" class="font-mono text-slate-200">-</span>
+              </div>
+              <div class="flex justify-between items-center pt-1.5 border-t border-slate-800/80">
+                <span class="text-slate-400">Cell Value:</span>
+                <span id="insp-val" class="font-mono text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/25">-</span>
+              </div>
+            </div>
+
+            <!-- HFile 扁平化排序格式 -->
+            <div>
+              <div class="text-[10px] text-slate-400 mb-1 flex justify-between">
+                <span>HFile 物理 KeyValue 字节排序格式:</span>
+                <span class="text-slate-500">TS 降序</span>
+              </div>
+              <div id="insp-kv-raw" class="font-mono text-[10px] leading-relaxed bg-[#050811] border border-slate-800 rounded-xl p-2 text-cyan-300 break-all">
+                -
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Put 写入模拟器 -->
+        <div class="glass-panel rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold text-white">Put 写入模拟器</h2>
+            <span class="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">HTable.put()</span>
+          </div>
+
+          <form id="put-form" onsubmit="handlePutCell(event)" class="space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] text-slate-400 mb-1">RowKey (Y 轴)</label>
+                <select id="input-rowkey" class="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-cyan-500">
+                  <option value="row_001">row_001</option>
+                  <option value="row_002" selected>row_002</option>
+                  <option value="row_003">row_003</option>
+                  <option value="row_004">row_004</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 mb-1">CF:Qualifier (X 轴)</label>
+                <input type="text" id="input-col" list="col-suggestions" value="score:math" placeholder="如 info:name" required
+                  class="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-cyan-500" />
+                <datalist id="col-suggestions">
+                  <option value="info:name"></option>
+                  <option value="info:age"></option>
+                  <option value="score:math"></option>
+                  <option value="score:algo"></option>
+                  <option value="ext:tag"></option>
+                </datalist>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[10px] text-slate-400 mb-1">Timestamp (Z)</label>
+                <select id="input-version" class="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-2 py-1.5 text-xs font-mono text-amber-300 focus:outline-none focus:border-cyan-500">
+                  <option value="t1">t1</option>
+                  <option value="t2">t2</option>
+                  <option value="t3">t3</option>
+                  <option value="t4" selected>t4 (新版本)</option>
+                </select>
+              </div>
+              <div class="col-span-2">
+                <label class="block text-[10px] text-slate-400 mb-1">Cell Value (字节值)</label>
+                <div class="flex gap-1.5">
+                  <input type="text" id="input-val" value="99" placeholder="输入值" required
+                    class="w-full bg-slate-950/90 border border-slate-800 rounded-xl px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-cyan-500" />
+                  <button type="submit" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white text-xs font-semibold shadow-md shadow-cyan-500/20 transition cursor-pointer shrink-0">
+                    写入
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+
+          <div id="put-feedback" class="hidden text-[10px] font-mono px-2.5 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300"></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 底部操作提示条 -->
+    <footer class="self-start glass-panel pointer-events-none hidden sm:flex items-center gap-3 rounded-xl px-3 py-1.5 text-[11px] text-slate-400">
+      <span>🖱️ 左键拖拽: 旋转视角</span>
+      <span class="text-slate-700">|</span>
+      <span>右键拖拽: 平移画面</span>
+      <span class="text-slate-700">|</span>
+      <span>滚轮: 缩放</span>
+      <span class="text-slate-700">|</span>
+      <span>点击方块: 锁定投影定位</span>
+    </footer>
+  </div>
+
+  <!-- 悬浮 Tooltip (鼠标悬停方块时跟随显示) -->
+  <div id="hover-tooltip" class="hidden fixed z-30 pointer-events-none bg-slate-950/95 border border-cyan-500/50 rounded-xl px-3 py-2 shadow-2xl text-xs backdrop-blur-md">
+    <div class="font-mono text-cyan-300 font-semibold" id="tt-coord">row_001 | info:name</div>
+    <div class="text-slate-300 mt-0.5">Value: <span id="tt-val" class="font-mono font-bold text-white">"Alice"</span></div>
+    <div class="text-[11px] text-slate-400 mt-0.5">Version: <span id="tt-ver" class="font-mono text-amber-300">t3</span></div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. HBase 稀疏多版本数据集定义
+     * ============================================================================
+     * X 轴: 列族:列名 (info:name, info:age, score:math, score:algo, ext:tag)
+     * Y 轴: RowKey 字典序 (row_001 ~ row_004)
+     * Z 轴: Timestamp / Version (t1 ~ t3 从深处到前方，t3 为最新)
+     */
+    const VERSION_TS_MAP = {
+      t1: 1765801000000,
+      t2: 1765802000000,
+      t3: 1765803000000,
+      t4: 1765804000000
+    };
+
+    let hbaseCells = [
+      // row_001
+      { rowKey: 'row_001', cf: 'info',  cq: 'name', ts: VERSION_TS_MAP.t1, versionLabel: 't1', value: 'Alice' },
+      { rowKey: 'row_001', cf: 'info',  cq: 'name', ts: VERSION_TS_MAP.t3, versionLabel: 't3', value: 'Alice_Wang' },
+      { rowKey: 'row_001', cf: 'info',  cq: 'age',  ts: VERSION_TS_MAP.t1, versionLabel: 't1', value: '21' },
+      { rowKey: 'row_001', cf: 'score', cq: 'math', ts: VERSION_TS_MAP.t1, versionLabel: 't1', value: '86' },
+      { rowKey: 'row_001', cf: 'score', cq: 'math', ts: VERSION_TS_MAP.t2, versionLabel: 't2', value: '91' },
+      { rowKey: 'row_001', cf: 'score', cq: 'math', ts: VERSION_TS_MAP.t3, versionLabel: 't3', value: '95' },
+
+      // row_002
+      { rowKey: 'row_002', cf: 'info',  cq: 'name', ts: VERSION_TS_MAP.t1, versionLabel: 't1', value: 'Bob' },
+      { rowKey: 'row_002', cf: 'info',  cq: 'age',  ts: VERSION_TS_MAP.t2, versionLabel: 't2', value: '23' },
+      { rowKey: 'row_002', cf: 'info',  cq: 'age',  ts: VERSION_TS_MAP.t3, versionLabel: 't3', value: '24' },
+      { rowKey: 'row_002', cf: 'score', cq: 'algo', ts: VERSION_TS_MAP.t2, versionLabel: 't2', value: '92' },
+      { rowKey: 'row_002', cf: 'score', cq: 'algo', ts: VERSION_TS_MAP.t3, versionLabel: 't3', value: '97' },
+
+      // row_003 (动态扩展 ext:tag)
+      { rowKey: 'row_003', cf: 'info',  cq: 'name', ts: VERSION_TS_MAP.t2, versionLabel: 't2', value: 'Charlie' },
+      { rowKey: 'row_003', cf: 'score', cq: 'algo', ts: VERSION_TS_MAP.t1, versionLabel: 't1', value: '84' },
+      { rowKey: 'row_003', cf: 'ext',   cq: 'tag',  ts: VERSION_TS_MAP.t3, versionLabel: 't3', value: 'ACM_Lead' },
+
+      // row_004 (稀疏跨列分布)
+      { rowKey: 'row_004', cf: 'info',  cq: 'name', ts: VERSION_TS_MAP.t3, versionLabel: 't3', value: 'Diana' },
+      { rowKey: 'row_004', cf: 'score', cq: 'math', ts: VERSION_TS_MAP.t2, versionLabel: 't2', value: '89' },
+      { rowKey: 'row_004', cf: 'ext',   cq: 'tag',  ts: VERSION_TS_MAP.t2, versionLabel: 't2', value: 'Intern' },
+      { rowKey: 'row_004', cf: 'ext',   cq: 'tag',  ts: VERSION_TS_MAP.t3, versionLabel: 't3', value: 'FullTime' }
+    ];
+
+    // 列族颜色映射
+    const CF_COLORS = {
+      info:  { hex: 0x22d3ee, emissive: 0x0891b2 }, // Cyan 青色
+      score: { hex: 0xfbbf24, emissive: 0xd97706 }, // Amber 琥珀色
+      ext:   { hex: 0x34d399, emissive: 0x059669 }  // Emerald 翡翠绿
+    };
+
+    // 空间网格间距
+    const SPACING_X = 2.4;
+    const SPACING_Y = 1.9;
+    const SPACING_Z = 2.2;
+
+    // Three.js 全局对象
+    let scene, camera, renderer, controls, raycaster, mouse;
+    let cellMeshes = [];
+    let gridHelperGroup;
+    let highlightLinesGroup;
+    let htmlLabels = [];
+
+    // 交互与动画状态
+    let hoveredMesh = null;
+    let selectedMesh = null;
+    let pointerDownPos = { x: 0, y: 0 };
+    let cameraLerpTargetPos = null;
+    let cameraLerpTargetLookAt = null;
+
+    // 维度索引缓存
+    let sortedRowKeys = [];
+    let sortedColumns = [];
+    let sortedVersions = [];
+
+    /**
+     * ============================================================================
+     * 2. 安全获取视口宽高并同步 WebGLRenderer（防止 iframe 初期宽高为 0 或被压缩）
+     * ============================================================================
+     */
+    function getViewportDimensions() {
+      const container = document.getElementById('canvas-container');
+      const rect = container ? container.getBoundingClientRect() : { width: 0, height: 0 };
+      const width = Math.max(
+        rect.width || 0,
+        container ? container.clientWidth : 0,
+        window.innerWidth || 0,
+        document.documentElement.clientWidth || 0,
+        320
+      );
+      const height = Math.max(
+        rect.height || 0,
+        container ? container.clientHeight : 0,
+        window.innerHeight || 0,
+        document.documentElement.clientHeight || 0,
+        240
+      );
+      return { width, height };
+    }
+
+    function syncRendererSize() {
+      if (!renderer || !camera) return;
+      const { width, height } = getViewportDimensions();
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(width, height, false);
+    }
+
+    /**
+     * ============================================================================
+     * 3. 初始化 Three.js 场景、OrbitControls 与自适应监听器
+     * ============================================================================
+     */
+    function initThree() {
+      const container = document.getElementById('canvas-container');
+      const { width, height } = getViewportDimensions();
+
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x070b14, 0.015);
+
+      camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 200);
+      // 初始偏左一点视觉重心，避开右侧悬浮检查器面板
+      camera.position.set(11.5, 8.5, 14.5);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(width, height, false);
+      container.insertBefore(renderer.domElement, container.firstChild);
+
+      // 初始化 OrbitControls
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.07;
+      controls.minDistance = 6;
+      controls.maxDistance = 38;
+      // 目标点略微右移，让整个 3D 立方体在屏幕中偏左居中，不被右侧卡片遮挡
+      controls.target.set(1.4, 0, 0);
+      controls.update();
+
+      // 用户手动操作轨道控制器时，取消预设视角插值动画
+      controls.addEventListener('start', () => {
+        cameraLerpTargetPos = null;
+        cameraLerpTargetLookAt = null;
+      });
+
+      // 场景灯光
+      const ambientLight = new THREE.AmbientLight(0xcbd5e1, 0.72);
+      scene.add(ambientLight);
+
+      const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.95);
+      dirLight1.position.set(16, 26, 22);
+      scene.add(dirLight1);
+
+      const dirLight2 = new THREE.DirectionalLight(0x38bdf8, 0.45);
+      dirLight2.position.set(-16, -12, -16);
+      scene.add(dirLight2);
+
+      gridHelperGroup = new THREE.Group();
+      scene.add(gridHelperGroup);
+
+      highlightLinesGroup = new THREE.Group();
+      scene.add(highlightLinesGroup);
+
+      raycaster = new THREE.Raycaster();
+      mouse = new THREE.Vector2();
+
+      rebuildSceneData();
+      bindInteractionEvents(container);
+
+      // 立即同步尺寸 + 下一帧再次同步，彻底避免沙盒 iframe 初始布局挤压问题
+      syncRendererSize();
+      requestAnimationFrame(() => {
+        syncRendererSize();
+        requestAnimationFrame(syncRendererSize);
+      });
+
+      // ResizeObserver + window resize 双重保障
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => syncRendererSize());
+        ro.observe(container);
+        ro.observe(document.body);
+      }
+      window.addEventListener('resize', syncRendererSize);
+
+      animate();
+    }
+
+    /**
+     * ============================================================================
+     * 4. 构建三维坐标轴、稀疏晶格线与发光实体 Cell 方块
+     * ============================================================================
+     */
+    function rebuildSceneData() {
+      // Y 轴: RowKey 字节字典序升序
+      const baseRows = ['row_001', 'row_002', 'row_003', 'row_004'];
+      sortedRowKeys = [...new Set([...baseRows, ...hbaseCells.map(c => c.rowKey)])].sort();
+
+      // X 轴: 列族聚合排序
+      const baseCols = ['info:name', 'info:age', 'score:math', 'score:algo', 'ext:tag'];
+      const colSet = new Set([...baseCols, ...hbaseCells.map(c => `${c.cf}:${c.cq}`)]);
+      sortedColumns = [...colSet].sort((a, b) => {
+        const order = { info: 1, score: 2, ext: 3 };
+        const cfA = a.split(':')[0];
+        const cfB = b.split(':')[0];
+        if ((order[cfA] || 9) !== (order[cfB] || 9)) {
+          return (order[cfA] || 9) - (order[cfB] || 9);
+        }
+        return a.localeCompare(b);
+      });
+
+      // Z 轴: 版本时间戳升序 (t1 -> t2 -> t3 -> ...)
+      const verMap = new Map(Object.entries(VERSION_TS_MAP));
+      hbaseCells.forEach(c => verMap.set(c.versionLabel, c.ts));
+      const activeVers = new Set(['t1', 't2', 't3', ...hbaseCells.map(c => c.versionLabel)]);
+      sortedVersions = [...activeVers].sort((a, b) => (verMap.get(a) || 0) - (verMap.get(b) || 0));
+
+      // 计算每个 (rowKey, cf:cq) 的最新版本标记
+      const latestTsByCoord = {};
+      hbaseCells.forEach(c => {
+        const key = `${c.rowKey}|${c.cf}:${c.cq}`;
+        if (!latestTsByCoord[key] || c.ts > latestTsByCoord[key]) {
+          latestTsByCoord[key] = c.ts;
+        }
+      });
+      hbaseCells.forEach(c => {
+        const key = `${c.rowKey}|${c.cf}:${c.cq}`;
+        c.isLatest = (c.ts === latestTsByCoord[key]);
+      });
+
+      updateRowKeySelects();
+
+      // 稀疏度统计
+      const totalSlots = sortedRowKeys.length * sortedColumns.length * sortedVersions.length;
+      const ratio = totalSlots > 0 ? ((hbaseCells.length / totalSlots) * 100).toFixed(1) : 0;
+      document.getElementById('sparsity-badge').textContent = `${hbaseCells.length}/${totalSlots} (${ratio}%)`;
+
+      // 清理旧对象
+      cellMeshes.forEach(m => scene.remove(m));
+      cellMeshes = [];
+      while (gridHelperGroup.children.length > 0) {
+        gridHelperGroup.remove(gridHelperGroup.children[0]);
+      }
+      clearHtmlLabels();
+
+      const offsetX = ((sortedColumns.length - 1) * SPACING_X) / 2;
+      const offsetY = ((sortedRowKeys.length - 1) * SPACING_Y) / 2;
+      const offsetZ = ((sortedVersions.length - 1) * SPACING_Z) / 2;
+
+      const minX = -offsetX - 1.35;
+      const maxX = offsetX + 1.35;
+      const minY = -offsetY - 1.15;
+      const maxY = offsetY + 1.15;
+      const minZ = -offsetZ - 1.25;
+      const maxZ = offsetZ + 1.25;
+
+      // 1. 绘制三条主坐标轴与浮动文字标签
+      buildAxisLinesAndLabels(offsetX, offsetY, offsetZ, minX, maxX, minY, maxY, minZ, maxZ);
+
+      // 2. 绘制稀疏网格线框与空槽位微弱点阵
+      const sparseLineMat = new THREE.LineBasicMaterial({
+        color: 0x334155,
+        transparent: true,
+        opacity: 0.28
+      });
+
+      for (let yi = 0; yi < sortedRowKeys.length; yi++) {
+        for (let zi = 0; zi < sortedVersions.length; zi++) {
+          const y = (sortedRowKeys.length - 1 - yi) * SPACING_Y - offsetY;
+          const z = zi * SPACING_Z - offsetZ;
+          const geo = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(minX, y, z),
+            new THREE.Vector3(offsetX + 0.55, y, z)
+          ]);
+          gridHelperGroup.add(new THREE.Line(geo, sparseLineMat));
+        }
+      }
+      for (let xi = 0; xi < sortedColumns.length; xi++) {
+        for (let zi = 0; zi < sortedVersions.length; zi++) {
+          const x = xi * SPACING_X - offsetX;
+          const z = zi * SPACING_Z - offsetZ;
+          const geo = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(x, minY, z),
+            new THREE.Vector3(x, offsetY + 0.55, z)
+          ]);
+          gridHelperGroup.add(new THREE.Line(geo, sparseLineMat));
+        }
+      }
+      for (let xi = 0; xi < sortedColumns.length; xi++) {
+        for (let yi = 0; yi < sortedRowKeys.length; yi++) {
+          const x = xi * SPACING_X - offsetX;
+          const y = (sortedRowKeys.length - 1 - yi) * SPACING_Y - offsetY;
+          const geo = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(x, y, minZ),
+            new THREE.Vector3(x, y, offsetZ + 0.55)
+          ]);
+          gridHelperGroup.add(new THREE.Line(geo, sparseLineMat));
+        }
+      }
+
+      // 3. 创建发光的 3D Cell 立方体
+      const boxGeo = new THREE.BoxGeometry(1.06, 0.86, 0.96);
+      const edgesGeo = new THREE.EdgesGeometry(boxGeo);
+
+      hbaseCells.forEach(cell => {
+        const xi = sortedColumns.indexOf(`${cell.cf}:${cell.cq}`);
+        const yi = sortedRowKeys.indexOf(cell.rowKey);
+        const zi = sortedVersions.indexOf(cell.versionLabel);
+
+        const posX = xi * SPACING_X - offsetX;
+        const posY = (sortedRowKeys.length - 1 - yi) * SPACING_Y - offsetY;
+        const posZ = zi * SPACING_Z - offsetZ;
+
+        const colorSpec = CF_COLORS[cell.cf] || CF_COLORS.ext;
+
+        const material = new THREE.MeshStandardMaterial({
+          color: colorSpec.hex,
+          emissive: colorSpec.emissive,
+          emissiveIntensity: cell.isLatest ? 0.38 : 0.14,
+          roughness: 0.25,
+          metalness: 0.15,
+          transparent: true,
+          opacity: cell.isLatest ? 0.96 : 0.65
+        });
+
+        const mesh = new THREE.Mesh(boxGeo, material);
+        mesh.position.set(posX, posY, posZ);
+
+        // 白色发光边框增强立体感
+        const edgeMat = new THREE.LineBasicMaterial({
+          color: 0xffffff,
+          transparent: true,
+          opacity: cell.isLatest ? 0.52 : 0.2
+        });
+        mesh.add(new THREE.LineSegments(edgesGeo, edgeMat));
+
+        const targetScale = cell.isLatest ? 1.0 : 0.85;
+        mesh.userData = {
+          cell,
+          coords: { x: posX, y: posY, z: posZ },
+          bounds: { minX, minY, minZ },
+          baseScale: targetScale,
+          animProgress: cell.isNew ? 0.05 : 1.0
+        };
+        mesh.scale.setScalar(targetScale * mesh.userData.animProgress);
+        if (cell.isNew) cell.isNew = false;
+
+        scene.add(mesh);
+        cellMeshes.push(mesh);
+      });
+
+      toggleSparseGrid();
+      applyFilters();
+    }
+
+    function buildAxisLinesAndLabels(offsetX, offsetY, offsetZ, minX, maxX, minY, maxY, minZ, maxZ) {
+      // X 轴 (青色): 列族:列名
+      const xAxis = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(minX, minY, minZ),
+          new THREE.Vector3(maxX + 0.9, minY, minZ)
+        ]),
+        new THREE.LineBasicMaterial({ color: 0x38bdf8 })
+      );
+      gridHelperGroup.add(xAxis);
+      addHtmlLabel('X 轴: 列族:列名 →', new THREE.Vector3(maxX + 1.25, minY - 0.35, minZ), 'text-cyan-400 font-bold text-xs');
+
+      // Y 轴 (玫瑰红): RowKey
+      const yAxis = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(minX, minY, minZ),
+          new THREE.Vector3(minX, maxY + 0.9, minZ)
+        ]),
+        new THREE.LineBasicMaterial({ color: 0xf43f5e })
+      );
+      gridHelperGroup.add(yAxis);
+      addHtmlLabel('↑ Y 轴: RowKey (字典序)', new THREE.Vector3(minX - 0.3, maxY + 1.15, minZ), 'text-rose-400 font-bold text-xs');
+
+      // Z 轴 (琥珀黄): Timestamp / Version
+      const zAxis = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(minX, minY, minZ),
+          new THREE.Vector3(minX, minY, maxZ + 0.9)
+        ]),
+        new THREE.LineBasicMaterial({ color: 0xfbbf24 })
+      );
+      gridHelperGroup.add(zAxis);
+      addHtmlLabel('Z 轴: Timestamp (版本) ↗', new THREE.Vector3(minX - 0.5, minY - 0.35, maxZ + 1.25), 'text-amber-400 font-bold text-xs');
+
+      // X 轴列刻度
+      sortedColumns.forEach((col, idx) => {
+        const x = idx * SPACING_X - offsetX;
+        const cf = col.split(':')[0];
+        const colorCls = cf === 'info' ? 'text-cyan-300 border-cyan-500/30' : (cf === 'score' ? 'text-amber-300 border-amber-500/30' : 'text-emerald-300 border-emerald-500/30');
+        addHtmlLabel(col, new THREE.Vector3(x, minY - 0.35, minZ), `font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-950/85 border ${colorCls}`);
+      });
+
+      // Y 轴 RowKey 刻度
+      sortedRowKeys.forEach((rk, idx) => {
+        const y = (sortedRowKeys.length - 1 - idx) * SPACING_Y - offsetY;
+        addHtmlLabel(rk, new THREE.Vector3(minX - 0.85, y, minZ), 'font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-950/85 border border-rose-500/35 text-rose-300');
+      });
+
+      // Z 轴版本刻度
+      sortedVersions.forEach((ver, idx) => {
+        const z = idx * SPACING_Z - offsetZ;
+        const isLatestVer = idx === sortedVersions.length - 1;
+        addHtmlLabel(`${ver}${isLatestVer ? ' (最新)' : ''}`, new THREE.Vector3(minX - 0.72, minY - 0.22, z), `font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-950/85 border border-amber-500/35 ${isLatestVer ? 'text-amber-300 font-semibold' : 'text-slate-400'}`);
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 5. 3D 标签投影与三轴辅助投影线
+     * ============================================================================
+     */
+    function addHtmlLabel(text, position3D, className) {
+      const layer = document.getElementById('labels-layer');
+      const el = document.createElement('div');
+      el.className = `axis-label ${className}`;
+      el.textContent = text;
+      layer.appendChild(el);
+      htmlLabels.push({ el, pos: position3D });
+    }
+
+    function clearHtmlLabels() {
+      document.getElementById('labels-layer').innerHTML = '';
+      htmlLabels = [];
+    }
+
+    function updateHtmlLabelsPosition() {
+      const { width, height } = getViewportDimensions();
+      htmlLabels.forEach(item => {
+        const projected = item.pos.clone().project(camera);
+        if (projected.z > 1) {
+          item.el.style.opacity = '0';
+          return;
+        }
+        const x = (projected.x * 0.5 + 0.5) * width;
+        const y = (-projected.y * 0.5 + 0.5) * height;
+        item.el.style.left = `${x}px`;
+        item.el.style.top = `${y}px`;
+        item.el.style.opacity = '1';
+      });
+    }
+
+    function drawProjectionLines(mesh) {
+      while (highlightLinesGroup.children.length > 0) {
+        highlightLinesGroup.remove(highlightLinesGroup.children[0]);
+      }
+      if (!mesh) return;
+
+      const { x, y, z } = mesh.userData.coords;
+      const { minX, minY, minZ } = mesh.userData.bounds;
+
+      // 投影到 X 轴刻度
+      const lineToX = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(x, y, z),
+          new THREE.Vector3(x, minY, z),
+          new THREE.Vector3(x, minY, minZ)
+        ]),
+        new THREE.LineDashedMaterial({ color: 0x38bdf8, dashSize: 0.25, gapSize: 0.14 })
+      );
+      lineToX.computeLineDistances();
+
+      // 投影到 Y 轴刻度
+      const lineToY = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(x, y, z),
+          new THREE.Vector3(minX, y, z),
+          new THREE.Vector3(minX, y, minZ)
+        ]),
+        new THREE.LineDashedMaterial({ color: 0xf43f5e, dashSize: 0.25, gapSize: 0.14 })
+      );
+      lineToY.computeLineDistances();
+
+      // 投影到 Z 轴刻度
+      const lineToZ = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(x, y, z),
+          new THREE.Vector3(minX, y, z),
+          new THREE.Vector3(minX, minY, z)
+        ]),
+        new THREE.LineDashedMaterial({ color: 0xfbbf24, dashSize: 0.25, gapSize: 0.14 })
+      );
+      lineToZ.computeLineDistances();
+
+      highlightLinesGroup.add(lineToX, lineToY, lineToZ);
+    }
+
+    function inspectCell(mesh, isLocked) {
+      const emptyBox = document.getElementById('cell-inspector-empty');
+      const contentBox = document.getElementById('cell-inspector-content');
+      const statusBadge = document.getElementById('selected-status');
+
+      if (!mesh) {
+        emptyBox.classList.remove('hidden');
+        contentBox.classList.add('hidden');
+        statusBadge.textContent = '未锁定';
+        statusBadge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800/90 text-slate-400';
+        return;
+      }
+
+      const cell = mesh.userData.cell;
+      emptyBox.classList.add('hidden');
+      contentBox.classList.remove('hidden');
+
+      if (isLocked) {
+        statusBadge.textContent = '已锁定 Cell';
+        statusBadge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
+      } else {
+        statusBadge.textContent = '悬停预览';
+        statusBadge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300';
+      }
+
+      document.getElementById('insp-rowkey').textContent = cell.rowKey;
+      document.getElementById('insp-col').textContent = `${cell.cf}:${cell.cq}`;
+      document.getElementById('insp-ver').textContent = `${cell.versionLabel}${cell.isLatest ? ' (Latest)' : ''}`;
+      document.getElementById('insp-cf').textContent = cell.cf;
+      document.getElementById('insp-cq').textContent = cell.cq;
+      document.getElementById('insp-ts').textContent = `${cell.ts} (${cell.versionLabel})`;
+      document.getElementById('insp-val').textContent = `"${cell.value}"`;
+      document.getElementById('insp-kv-raw').textContent =
+        `(${cell.rowKey}, ${cell.cf}:${cell.cq}, ${cell.ts} [DESC], Put) -> "${cell.value}"`;
+    }
+
+    /**
+     * ============================================================================
+     * 6. 射线拾取（Raycasting）与点击锁定交互
+     * ============================================================================
+     */
+    function bindInteractionEvents(container) {
+      const tooltip = document.getElementById('hover-tooltip');
+
+      container.addEventListener('pointerdown', (e) => {
+        pointerDownPos = { x: e.clientX, y: e.clientY };
+      });
+
+      container.addEventListener('pointermove', (e) => {
+        const { width, height } = getViewportDimensions();
+        mouse.x = (e.clientX / width) * 2 - 1;
+        mouse.y = -(e.clientY / height) * 2 + 1;
+
+        raycaster.setFromCamera(mouse, camera);
+        const visibleMeshes = cellMeshes.filter(m => m.visible);
+        const intersects = raycaster.intersectObjects(visibleMeshes, false);
+
+        if (intersects.length > 0) {
+          const hit = intersects[0].object;
+          if (hoveredMesh !== hit) {
+            hoveredMesh = hit;
+            drawProjectionLines(hit);
+            if (!selectedMesh) inspectCell(hit, false);
+          }
+          container.style.cursor = 'pointer';
+
+          const c = hit.userData.cell;
+          document.getElementById('tt-coord').textContent = `${c.rowKey} | ${c.cf}:${c.cq}`;
+          document.getElementById('tt-val').textContent = `"${c.value}"`;
+          document.getElementById('tt-ver').textContent = `${c.versionLabel} (${c.isLatest ? '最新' : '历史'})`;
+          tooltip.style.left = `${Math.min(e.clientX + 14, width - 190)}px`;
+          tooltip.style.top = `${Math.min(e.clientY + 14, height - 80)}px`;
+          tooltip.classList.remove('hidden');
+        } else {
+          if (hoveredMesh) {
+            hoveredMesh = null;
+            drawProjectionLines(selectedMesh);
+            if (!selectedMesh) inspectCell(null, false);
+          }
+          container.style.cursor = 'grab';
+          tooltip.classList.add('hidden');
+        }
+      });
+
+      container.addEventListener('pointerup', (e) => {
+        const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+        if (dist < 5) {
+          if (hoveredMesh) {
+            selectedMesh = hoveredMesh;
+            drawProjectionLines(selectedMesh);
+            inspectCell(selectedMesh, true);
+          } else {
+            selectedMesh = null;
+            drawProjectionLines(null);
+            inspectCell(null, false);
+          }
+        }
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 7. 预设相机视角切换、筛选控制与 Put 写入模拟
+     * ============================================================================
+     */
+    function setCameraPreset(preset) {
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.className = 'preset-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all text-slate-300 hover:text-white hover:bg-slate-800 cursor-pointer';
+      });
+      const activeBtn = document.getElementById(`btn-view-${preset}`);
+      if (activeBtn) {
+        activeBtn.className = 'preset-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-all bg-cyan-600 text-white shadow-sm cursor-pointer';
+      }
+
+      if (preset === '3d') {
+        cameraLerpTargetPos = new THREE.Vector3(11.5, 8.5, 14.5);
+        cameraLerpTargetLookAt = new THREE.Vector3(1.4, 0, 0);
+      } else if (preset === 'xy') {
+        // 俯视 XY (传统关系表视图)
+        cameraLerpTargetPos = new THREE.Vector3(1.4, 0, 18.5);
+        cameraLerpTargetLookAt = new THREE.Vector3(1.4, 0, 0);
+      } else if (preset === 'yz') {
+        // 侧视 YZ (时间版本演化)
+        cameraLerpTargetPos = new THREE.Vector3(18.5, 0, 0);
+        cameraLerpTargetLookAt = new THREE.Vector3(0, 0, 0);
+      } else if (preset === 'xz') {
+        // 正视 XZ (单行多列版本)
+        cameraLerpTargetPos = new THREE.Vector3(1.4, 18.5, 0.01);
+        cameraLerpTargetLookAt = new THREE.Vector3(1.4, 0, 0);
+      }
+    }
+
+    function resetFiltersAndView() {
+      document.getElementById('toggle-latest-only').checked = false;
+      document.getElementById('toggle-sparse-grid').checked = true;
+      document.getElementById('filter-rowkey').value = 'ALL';
+      document.getElementById('filter-cf').value = 'ALL';
+      selectedMesh = null;
+      drawProjectionLines(null);
+      inspectCell(null, false);
+      toggleSparseGrid();
+      applyFilters();
+      setCameraPreset('3d');
+    }
+
+    function toggleSparseGrid() {
+      const showGrid = document.getElementById('toggle-sparse-grid').checked;
+      gridHelperGroup.children.forEach((child, idx) => {
+        if (idx >= 3) child.visible = showGrid;
+      });
+    }
+
+    function updateRowKeySelects() {
+      const filterSelect = document.getElementById('filter-rowkey');
+      const currentFilter = filterSelect.value;
+      filterSelect.innerHTML = '<option value="ALL">全部 RowKey (全局 Scan)</option>';
+      sortedRowKeys.forEach(rk => {
+        const opt = document.createElement('option');
+        opt.value = rk;
+        opt.textContent = rk;
+        filterSelect.appendChild(opt);
+      });
+      if (sortedRowKeys.includes(currentFilter)) {
+        filterSelect.value = currentFilter;
+      }
+    }
+
+    function applyFilters() {
+      const latestOnly = document.getElementById('toggle-latest-only').checked;
+      const rkFilter = document.getElementById('filter-rowkey').value;
+      const cfFilter = document.getElementById('filter-cf').value;
+
+      cellMeshes.forEach(mesh => {
+        const c = mesh.userData.cell;
+        const matchLatest = !latestOnly || c.isLatest;
+        const matchRk = (rkFilter === 'ALL') || (c.rowKey === rkFilter);
+        const matchCf = (cfFilter === 'ALL') || (c.cf === cfFilter);
+        mesh.visible = matchLatest && matchRk && matchCf;
+      });
+
+      if (selectedMesh && !selectedMesh.visible) {
+        selectedMesh = null;
+        drawProjectionLines(null);
+        inspectCell(null, false);
+      }
+    }
+
+    function handlePutCell(e) {
+      e.preventDefault();
+      const rk = document.getElementById('input-rowkey').value.trim();
+      const rawCol = document.getElementById('input-col').value.trim();
+      const verLabel = document.getElementById('input-version').value;
+      const val = document.getElementById('input-val').value.trim();
+      const feedback = document.getElementById('put-feedback');
+
+      if (!rk || !rawCol.includes(':') || !val) {
+        feedback.textContent = '格式错误：列名需包含冒号，如 score:math';
+        feedback.className = 'text-[10px] font-mono px-2.5 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300';
+        feedback.classList.remove('hidden');
+        return;
+      }
+
+      const [cfRaw, cq] = rawCol.split(':');
+      const cf = cfRaw.toLowerCase();
+      if (!cf || !cq) return;
+
+      const ts = VERSION_TS_MAP[verLabel] || Date.now();
+
+      // 若同一坐标 + 版本已存在则覆盖更新，否则新增
+      const existingIdx = hbaseCells.findIndex(c =>
+        c.rowKey === rk && c.cf === cf && c.cq === cq && c.versionLabel === verLabel
+      );
+
+      if (existingIdx >= 0) {
+        hbaseCells[existingIdx].value = val;
+        hbaseCells[existingIdx].ts = ts;
+        hbaseCells[existingIdx].isNew = true;
+      } else {
+        hbaseCells.push({
+          rowKey: rk,
+          cf,
+          cq,
+          ts,
+          versionLabel: verLabel,
+          value: val,
+          isNew: true
+        });
+      }
+
+      rebuildSceneData();
+
+      // 自动选中并高亮刚写入/更新的 Cell
+      const targetMesh = cellMeshes.find(m =>
+        m.userData.cell.rowKey === rk &&
+        m.userData.cell.cf === cf &&
+        m.userData.cell.cq === cq &&
+        m.userData.cell.versionLabel === verLabel
+      );
+
+      if (targetMesh) {
+        selectedMesh = targetMesh;
+        drawProjectionLines(targetMesh);
+        inspectCell(targetMesh, true);
+      }
+
+      feedback.textContent = `✓ Put 完成: (${rk}, ${cf}:${cq}, ${verLabel}) -> "${val}"`;
+      feedback.className = 'text-[10px] font-mono px-2.5 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300';
+      feedback.classList.remove('hidden');
+    }
+
+    /**
+     * ============================================================================
+     * 8. 动画循环
+     * ============================================================================
+     */
+    function animate() {
+      requestAnimationFrame(animate);
+
+      // 预设视角平滑过渡
+      if (cameraLerpTargetPos && cameraLerpTargetLookAt) {
+        camera.position.lerp(cameraLerpTargetPos, 0.1);
+        controls.target.lerp(cameraLerpTargetLookAt, 0.1);
+        if (camera.position.distanceTo(cameraLerpTargetPos) < 0.05) {
+          cameraLerpTargetPos = null;
+          cameraLerpTargetLookAt = null;
+        }
+      }
+
+      controls.update();
+
+      // 方块弹出动画与悬停/选中高亮缩放
+      cellMeshes.forEach(mesh => {
+        if (mesh.userData.animProgress < 1.0) {
+          mesh.userData.animProgress = Math.min(1.0, mesh.userData.animProgress + 0.08);
+        }
+        const isActive = (mesh === hoveredMesh || mesh === selectedMesh);
+        const hoverMult = isActive ? 1.18 : 1.0;
+        const finalScale = mesh.userData.baseScale * mesh.userData.animProgress * hoverMult;
+        mesh.scale.lerp(new THREE.Vector3(finalScale, finalScale, finalScale), 0.2);
+      });
+
+      updateHtmlLabelsPosition();
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      initThree();
+    };
+  </script>
+</body>
+</html>

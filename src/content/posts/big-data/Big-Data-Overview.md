@@ -16,7 +16,7 @@ lang: ''
 
 | 维度 | 含义 | 对系统的要求 |
 | --- | --- | --- |
-| Volume 体量 | 数据规模超过单机存储与内存 | 横向扩展、分块存储 |
+| Volume 数据量大 | 数据规模超过单机存储与内存 | 横向扩展、分块存储 |
 | Velocity 速度 | 数据持续高速到达，要求低延迟处理 | 流式管道、增量计算 |
 | Variety 多样性 | 结构化表格、半结构化日志、非结构化文本与图像 | 弱模式存储、多种计算模型 |
 | Veracity 真实性 | 噪声、缺失、重复与不一致普遍存在 | 清洗、抽样、质量校验 |
@@ -53,7 +53,7 @@ lang: ''
 - **流处理**：数据持续到达，按窗口增量计算，延迟可到毫秒或秒级；Kafka、Flink 是代表。
 - **图计算**：把数据看成顶点与边，反复做消息传递或迭代；适合社交网络、路径与连通性分析。
 
-本文系列聚焦批处理栈（HDFS、MapReduce、YARN、HBase），流处理与图计算只建立边界概念。
+本文系列聚焦批处理栈（HDFS、MapReduce、YARN、Spark、HBase），流处理与图计算只建立边界概念。
 
 ## Hadoop 生态
 
@@ -68,11 +68,11 @@ Hadoop 2.0 的核心是 HDFS、YARN 与 MapReduce，外围组件各自补一块�
 | NoSQL | 非关系型数据库家族与 CAP/BASE | [NoSQL](/posts/big-data/nosql/) |
 | Hive | 把 SQL 翻译成分布式作业 | 不单独展开 |
 | Pig | 用脚本描述数据流，自动转成 MapReduce | 不单独展开 |
-| Spark | 基于内存与 DAG 的分布式计算框架 | 不单独展开 |
+| Spark | 基于内存与 DAG 的分布式计算框架 | [Spark](/posts/big-data/spark/) |
 | ZooKeeper | 分布式协调、选主与元数据通知 | 不单独展开 |
 | Kafka | 分布式发布订阅消息系统 | 不单独展开 |
 
-HDFS 负责“文件怎么放”，MapReduce 负责“批任务怎么算”，YARN 负责“集群资源怎么分”，HBase 负责“记录怎么随机查”。它们不是互相替代的关系：同一份数据可以以文件形式放在 HDFS，也可以由 HBase 提供按行键的随机访问，还可以被 MapReduce 批量处理。
+HDFS 负责“文件怎么放”，MapReduce 负责“批任务怎么算”，YARN 负责“集群资源怎么分”，Spark 负责“多步依赖如何组织成 DAG 并复用中间结果”，HBase 负责“记录怎么随机查”。它们不是互相替代的关系：同一份数据可以以文件形式放在 HDFS，也可以由 HBase 提供按行键的随机访问，还可以被 MapReduce 或 Spark 批量处理。
 
 ## 数据并行、Shuffle 与容错
 
@@ -99,7 +99,8 @@ HDFS 负责“文件怎么放”，MapReduce 负责“批任务怎么算”，YA
 
 - 任务与数据划分：[机器学习概述](/posts/machine-learning/ml-overview/)
 - 抽样：[数据抽样](/posts/machine-learning/data-sampling/)
-- 清洗与缩放：[数据清洗与特征预处理](/posts/machine-learning/data-cleaning/)
+- 清洗：[数据清洗：缺失、重复与异常](/posts/machine-learning/data-cleaning/)
+- 缩放：[特征缩放：标准化、归一化与稳健缩放](/posts/machine-learning/feature-scaling/)
 - 分类、聚类与降维：[聚类基础](/posts/machine-learning/cluster/)、[降维总览](/posts/machine-learning/dimreduction/)
 
 不是所有“看起来很大”的数据都需要集群。抽样后能放进内存的数据，单机库往往更快、更便宜；大数据栈的价值在数据确实超过单机容量，或需要持续增量处理的时候。
@@ -111,6 +112,7 @@ HDFS 负责“文件怎么放”，MapReduce 负责“批任务怎么算”，YA
 | [HDFS](/posts/big-data/hdfs/) | 海量文件如何分块、复制与读写？ |
 | [MapReduce](/posts/big-data/mapreduce/) | 批处理如何拆分、Shuffle 与容错？ |
 | [YARN](/posts/big-data/hadoop-yarn/) | 集群资源如何分配给不同应用？ |
+| [Spark](/posts/big-data/spark/) | RDD、DAG 与 Stage 如何组织内存计算与容错？ |
 | [HBase](/posts/big-data/hbase/) | 如何在 HDFS 上做按行键的随机读写？ |
 | [NoSQL](/posts/big-data/nosql/) | 非关系型数据库如何分类，CAP/BASE 怎么取舍？ |
 | [可视化基础](/posts/big-data/big-data-visualization-basics/) | 视觉编码与感知原则如何决定图表设计？ |
