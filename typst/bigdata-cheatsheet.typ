@@ -817,7 +817,7 @@ $ J = sum_(i=1)^K sum_(x in C_i) norm(x - mu_i)^2 $
 - *并（Union）*：两关系 Map 输出 `<t, t>`，Reduce 去重。
 - *交（Intersection）*：Map 以记录为 key 并标记来源，Reduce 仅当两关系都含该 key 才输出。
 - *差（Difference）*：Map 标记来源 R/S，Reduce 仅输出只属于 R 的 key/记录。
-- *自然连接* $R(A,B) bowtie.big S(B,C)$：Map 将 R 的 `<a,b>` 输出 `<b, ("R", a)>`，S 的 `<b,c>` 输出 `<b, ("S", c)>`；Reduce 对同一 $b$ 做 R×S 配对，输出 `<a, b, c>`。
+- *自然连接* $R(A,B) join S(B,C)$：Map 将 R 的 `<a,b>` 输出 `<b, ("R", a)>`，S 的 `<b,c>` 输出 `<b, ("S", c)>`；Reduce 对同一 $b$ 做 R×S 配对，输出 `<a, b, c>`。
 - *分组聚合*：分组字段作 key，Reduce 对 value 列表做 SUM/COUNT/AVG/MIN/MAX。
 - *矩阵-向量乘法*：Map 对每个非零/矩阵元素 $m_(i j)$ 输出 `<i, m_(i j) v_j>`（向量 $v$ 广播到各 Map）；Reduce 对相同 $i$ 求和输出 `<i, x_i>`；向量过大可把矩阵按列/行分块。
 - *矩阵乘法*：两阶段串联：阶段 1 自然连接——M 的 $m_(i j)$ 输出 `<j, ("M", i, m_(i j))>`，N 的 $n_(j k)$ 输出 `<j, ("N", k, n_(j k))>`，Reduce 对同一 $j$ 输出所有 `< (i,k), m_(i j) n_(j k) >`；阶段 2 按 `(i,k)` 分组求和得到 $P_(i k)$。

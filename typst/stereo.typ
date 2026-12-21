@@ -6,8 +6,8 @@
 #set heading(numbering: none)
 #set math.equation(numbering: none)
 
-#let cvimg(name) = image("../src/content/posts/computer-vision/assets/" + name)
-#let camimg(name) = image("../src/content/posts/misc/" + name)
+#let cvimg(name) = image("../src/content/posts/computer-vision/assets/computer-vision_assets/" + name)
+#let camimg(name) = image("../src/content/posts/computer-vision/assets/misc/" + name)
 
 #let tip(body) = {
   block(
