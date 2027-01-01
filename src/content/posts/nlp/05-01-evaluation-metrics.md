@@ -473,5 +473,5 @@ MT-Bench 等研究表明，GPT-4 的评价与人类评价一致率可以接近�
 
 - 词向量的内在评价：[词向量的评价](/posts/nlp/05-02-embedding-evaluation/)
 - 交叉熵、KL 散度与困惑度：[KL 散度与交叉熵](/posts/information-theory/kldivergenceandcrossentropy/)、[困惑度](/posts/information-theory/perplexity/)
-- 机器翻译与文本分类任务：[经典 NLP 任务](/posts/nlp/03-04-classic-tasks/)
+- 文本分类与机器翻译任务：[经典 NLP 任务](/posts/nlp/03-04-classic-tasks/)
 - 大模型评测基准：[大语言模型的评价](/posts/nlp/10-03-llm-evaluation/)

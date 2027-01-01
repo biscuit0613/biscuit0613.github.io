@@ -85,5 +85,5 @@ lang: ''
 - 主线与知识图谱：[RAG：检索增强生成](/posts/nlp/12-03-rag/)
 - 线性流程内的优化技巧：[高级 RAG：预检索与后检索优化](/posts/nlp/12-05-rag-advanced/)
 - 智能体与 RAG 模块的交汇（工具调用、规划）：[基于大语言模型的智能体](/posts/nlp/12-04-agent/)
-- 知识图谱作为搜索模块的数据源：[知识图谱](/posts/knowledge-reasoning/10-01-knowledge-graph/)
+- 知识图谱作为搜索模块的数据源：[知识存储、查询与检索](/posts/knowledge-reasoning/12-knowledge-storage-retrieval/)
 - 微调本体：[LLM 有监督微调](/posts/nlp/08-01-llm-sft/)、[参数高效微调](/posts/nlp/08-02-peft-lora/)

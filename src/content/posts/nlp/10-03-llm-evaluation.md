@@ -89,6 +89,6 @@ Chatbot Arena 是一个匿名对抗平台：用户同时向两个匿名模型提
 
 - 分类、回归与生成指标：[NLP 评价指标](/posts/nlp/05-01-evaluation-metrics/)
 - 词向量评价：[词向量的评价](/posts/nlp/05-02-embedding-evaluation/)
-- 知识增强与事实性：[知识增强的大语言模型](/posts/knowledge-reasoning/10-02-knowledge-enhanced-llm/)
+- 知识增强与事实性：[知识图谱与预训练语言模型](/posts/knowledge-reasoning/15-kg-and-plm/)
 - 偏好对齐：[RLHF 与 PPO](/posts/nlp/09-01-rlhf-ppo/)、[DPO](/posts/reinforcement-learning/09-02-dpo/)
 - 推理部署与成本：[推理框架与部署](/posts/nlp/11-01-inference-frameworks/)

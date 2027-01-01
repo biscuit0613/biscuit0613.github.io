@@ -461,4 +461,4 @@ RLHF 的细节见 [PPO：从策略梯度到 RLHF 的核心优化器](/posts/rein
 
 一句话：**VLA 负责"哪里值得去"，Graph RL 负责"哪个选择长期回报最高"，规划器负责"怎么安全到达"；三者用动态图和一致性约束组成一个闭环。**
 
-延伸阅读：[PPO](/posts/reinforcement-learning/ppo/)（Clip 与 KL 约束）、[GRPO](/posts/reinforcement-learning/grpo/)（另一条降低 Critic 开销的路线）、[GCN](/posts/deep-learning/gcn/)（图节点嵌入的基础）、[信息论](/posts/information-theory/informationtheory/)（信息增益）、[KL 散度与交叉熵](/posts/information-theory/kldivergenceandcrossentropy/)（蒸馏项）。
+延伸阅读：[PPO](/posts/reinforcement-learning/ppo/)（Clip 与 KL 约束）、[GRPO](/posts/reinforcement-learning/grpo/)（另一条降低 Critic 开销的路线）、[图表示学习](/posts/knowledge-reasoning/05-graph-representation/)（图节点嵌入与 GNN 的基础）、[信息论](/posts/information-theory/informationtheory/)（信息增益）、[KL 散度与交叉熵](/posts/information-theory/kldivergenceandcrossentropy/)（蒸馏项）。

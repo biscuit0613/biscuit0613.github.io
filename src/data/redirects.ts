@@ -79,6 +79,8 @@ export const redirects = {
 	"/posts/cs-core/tcp-udp/": "/posts/computer-systems/tcp-udp/",
 	"/posts/cs-core/topologicalsorting/": "/posts/algorithms/topologicalsorting/",
 	"/posts/ctf/ctf-reverse-exe/": "/posts/engineering/ctf-reverse-exe/",
+	"/posts/deep-learning/gcn/":
+		"/posts/knowledge-reasoning/05-graph-representation/",
 	"/posts/dl-basics/bayes-desicion/": "/posts/machine-learning/bayes-desicion/",
 	"/posts/dl-basics/bayes-estimation/":
 		"/posts/machine-learning/bayes-estimation/",
@@ -116,7 +118,7 @@ export const redirects = {
 	"/posts/dl-basics/perplexity/": "/posts/information-theory/perplexity/",
 	"/posts/dl-basics/pix2pix-cyclegan/":
 		"/posts/generative-models/pix2pix-cyclegan/",
-	"/posts/gcn/gcn/": "/posts/deep-learning/gcn/",
+	"/posts/gcn/gcn/": "/posts/knowledge-reasoning/05-graph-representation/",
 	"/posts/math/approximation/": "/posts/linear-algebra/approximation/",
 	"/posts/math/atanvsatan2/": "/posts/complex-analysis/atanvsatan2/",
 	"/posts/math/ax/": "/posts/linear-algebra/ax/",
@@ -228,10 +230,14 @@ export const redirects = {
 	"/posts/nlp/07-02-llm-training-systems/":
 		"/posts/deep-learning/07-02-llm-training-systems/",
 	"/posts/nlp/09-02-dpo/": "/posts/reinforcement-learning/09-02-dpo/",
+	"/posts/knowledge-reasoning/10-01-knowledge-graph/":
+		"/posts/knowledge-reasoning/02-knowledge-representation/",
+	"/posts/knowledge-reasoning/10-02-knowledge-enhanced-llm/":
+		"/posts/knowledge-reasoning/15-kg-and-plm/",
 	"/posts/nlp/10-01-knowledge-graph/":
-		"/posts/knowledge-reasoning/10-01-knowledge-graph/",
+		"/posts/knowledge-reasoning/02-knowledge-representation/",
 	"/posts/nlp/10-02-knowledge-enhanced-llm/":
-		"/posts/knowledge-reasoning/10-02-knowledge-enhanced-llm/",
+		"/posts/knowledge-reasoning/15-kg-and-plm/",
 	"/posts/optimization/bayes/": "/posts/machine-learning/bayes/",
 	"/posts/optimization/bayes-test/": "/posts/machine-learning/bayes-desicion/",
 	"/posts/paper-reading/diffusion-crystal-generation/":

@@ -16,10 +16,13 @@ Transformer的架构由编码器（Encoder） 和解码器（Decoder） 两大�
 
 ## 符号
 
+粗体 $\mathbf{x}$ 表示向量(默认列向量)，斜体 $x$ 表示标量。
+
 | 符号                               | 含义                                             |
 | ---------------------------------- | ------------------------------------------------ |
 | $n$                                | 输入序列的长度（token个数）                       |
 | $d$ 或 $d_{model}$                    | 词嵌入向量的维度                                 |
+|$\mathbf{x}_i$                              | 第 $i$ 个token的词嵌入向量                         |
 | $X\in \mathbb{R}^{d \times n}$     | 输入序列的词嵌入矩阵，每一列是一个词元的嵌入向量 |
 | $Q\in \mathbb{R}^{d_k \times n}$   | 查询（Query）矩阵，每一列是一个词元的查询向量    |
 | $\mathbf{q_i}\in \mathbb{R}^{d_k}$ | 第 $i$ 个词元的查询向量                          |
@@ -32,10 +35,10 @@ Transformer的架构由编码器（Encoder） 和解码器（Decoder） 两大�
 
 | 中间量                                               | 含义                                     |
 | ---------------------------------------------------- | ---------------------------------------- |
-| $s_{ij}$                                             | 第 $i$ 个词元对第 $j$ 个词元的注意力得分 |
+| $s_{ij}$                                             | 第 $i$ 个词元对第 $j$ 个词元的注意力得分,注意力得分矩阵的元素 |
 | $S\in \mathbb{R}^{n \times n}$                       | 注意力得分矩阵                           |
 | $A\in \mathbb{R}^{n \times n}$                       | 注意力权重矩阵                           |
-| $A_{ij}$ 或 $\text{Attention}_{ij}$ 或 $\alpha_{ij}$ | 第 $i$ 个词元对第 $j$ 个词元的注意力权重 |
+| $A_{ij}$ 或 $\text{Attention}_{ij}$ 或 $\alpha_{ij}$ | 第 $i$ 个词元对第 $j$ 个词元的注意力权重，注意力权重矩阵的元素 |
 | $Z\in \mathbb{R}^{d_v \times n}$                     | 自注意力机制的输出矩阵                   |
 | $\mathbf{z_i}\in \mathbb{R}^{d_v}$                   | 第 $i$ 个词元的输出向量                  |
 
@@ -54,19 +57,11 @@ Transformer的架构由编码器（Encoder） 和解码器（Decoder） 两大�
 
 ## 词嵌入+位置编码
 
-词嵌入向量（Embedding）：每个输入词都会被映射为一个 $d$ 维向量，称为 **词嵌入向量**。
-
-Attention 本身通常不负责最开始的词向量编码，而是接收 Embedding 层生成的词向量。Embedding 层内部有一个 **可学习** 的矩阵：
-
-$$
-E\in\mathbb{R}^{d\times V}
-$$
-
-每个token都对应着矩阵中的一列。可以通过查表的方式取出对应的 $d$ 维词嵌入向量
+词嵌入向量（Embedding）：每个输入词都会被映射为一个 $d$ 维向量，称为 **词嵌入向量**。Attention 本身通常不负责最开始的词向量编码，而是接收 Embedding 层生成的词向量。Embedding 层内部有一个 **可学习** 的矩阵：$E\in\mathbb{R}^{d\times V}$ 每个token都对应着矩阵中的一列。可以通过查表的方式取出对应的 $d$ 维词嵌入向量
 
 位置编码（Positional Encoding）：Transformer没有循环结构或卷积结构，因此需要为每个词元添加位置信息。位置编码向量与词嵌入向量 **相加**，得到最终的输入向量。
 
-假设输入序列长度为 $n$，每个词的嵌入维度为 $d$，则输入序列可以表示为一个 **词嵌入矩阵**
+输入序列长度为 $n$，每个词的嵌入维度为 $d$，则输入序列可以表示为一个 **词嵌入矩阵**
 
 $X=[\mathbf{x_1}, \mathbf{x_2}, ..., \mathbf{x_n}] \in \mathbb{R}^{d \times n}$。
 
@@ -90,6 +85,8 @@ $X\leftarrow X + P \in \mathbb{R}^{d \times n}$，其中 $P$ 是位置编码矩�
 
 :::tip
 
+维度变化：$\mathbb{R}^{d_k \times d}\cdot\mathbb{R}^{d \times n} \rightarrow \mathbb{R}^{d_k \times n}$
+
 $Q$ 和 $K$ 都把词嵌入向量投影到一个低维的查询空间（Query Space）和键空间（Key Space），这个低维空间的维度通常比原始嵌入维度小很多（例如 $d_k=128\lt d=12888$）。
 
 :::
@@ -100,6 +97,8 @@ $Q$ 和 $K$ 都把词嵌入向量投影到一个低维的查询空间（Query Sp
   - “实际内容”。一旦确认了“提问者”和“被问者”很匹配，这就是我实际要传递给你的具体语义信息。
 
 :::tip
+
+维度变化：$\mathbb{R}^{d_v \times d}\cdot\mathbb{R}^{d \times n} \rightarrow \mathbb{R}^{d_v \times n}$
 
 这里 $W_v$ 的输入输出空间都是 $d$ 维的嵌入空间，对于单头 $d_v=d$，也就是值向量的维度和原始嵌入维度相同；但在多头注意力中，通常会选择 $d_v=d/h$，也就是每个头的值向量维度比原始嵌入维度小很多（例如 $d_v=64\lt d=12888$）。
 
@@ -112,20 +111,27 @@ $Q$ 和 $K$ 都把词嵌入向量投影到一个低维的查询空间（Query Sp
 计算任意两个词元 $i$ 和 $j$ 的 **注意力得分**（标量），用 $i$ 的 Query 向量 $\mathbf{q_i}$ 与 $j$ 的 Key 向量 $\mathbf{k_j}$ 做点积：
 
 $$
-s_{ij} = \mathbf{q_i}^T \mathbf{k_j} = \sum_{l=1}^{d_k} q_{il} k_{jl}
+s_{ij} = \mathbf{q_i}^T \mathbf{k_j} ,\quad
 $$
 
-得分矩阵 $S = [s_{ij}] \in \mathbb{R}^{n \times n}$，其中 $s_{ij}$ 表示第 $i$ 个词元对第 $j$ 个词元的注意力得分。写成矩阵形式：
+写成矩阵形式，得到 **注意力得分矩阵** $S = [s_{ij}] \in \mathbb{R}^{n \times n}$，：
 
 $$
 S = Q^T K
 $$
 
+:::tip
+
+维度变化： $\mathbb{R}^{n\times d_k}\cdot \mathbb{R}^{d_k\times n} \rightarrow\mathbb{R}^{n\times n}$
+
+:::
+
 然后进行 **缩放**（Scaling）
 
 $$
-S_{scaled} = \frac{S}{\sqrt{d_k}} = \frac{Q^T K}{\sqrt{d_k}}\\[1ex]
-S_{scaled_{ij}} = \frac{s_{ij}}{\sqrt{d_k}} = \frac{\mathbf{q_i}^T \mathbf{k_j}}{\sqrt{d_k}}
+\hat{s}_{ij} = \frac{s_{ij}}{\sqrt{d_k}} = \frac{\mathbf{q_i}^T \mathbf{k_j}}{\sqrt{d_k}}\\[1ex]
+\hat{S} = \frac{S}{\sqrt{d_k}} = \frac{Q^T K}{\sqrt{d_k}}\\
+
 $$
 
 :::tip[为什么要缩放]
@@ -144,28 +150,38 @@ $$
 
 :::
 
-再经过 softmax 归一化，得到注意力权重矩阵 $A = [A_{ij}] \in \mathbb{R}^{n \times n}$：
+再经过 softmax 归一化，得到 **注意力权重矩阵** $A = [A_{ij}] \in \mathbb{R}^{n \times n}$：
 
 $$
-A_{ij} = \frac{\exp(S_{scaled_{ij}})}{\sum_{k=1}^n \exp(S_{scaled_{kj}})}\\[1ex]
+A_{ij} = \frac{\exp(\hat{s}_{ij})}{\sum_{k=1}^n \exp(\hat{s}_{ik})}\\[1ex]
 A=\text{softmax}\left(\frac{Q^T K}{\sqrt{d_k}}\right)
 $$
 
-这个注意力权重矩阵的 **每一列** 都是一个概率分布，表示第 $i$ 个词元对包含它自身在内的所有词元的注意力分布。
+这个注意力权重矩阵的 **每一行** 都是一个概率分布，表示第 $i$ 个词元对包含它自身在内的所有词元的注意力分布。
 
 :::tip[关于归一化方向]
 
-如果一开始就把 $Q$ 和 $K$ 的维度写成 $n \times d_k$，那么 $S=QK^T$，归一化就是对每一行做 softmax；如果写成 $d_k \times n$，那么 $S=Q^TK$，归一化就是对每一列做 softmax。两种写法本质相同，只是矩阵转置了。
+默认**按行归一化**：固定 query 下标 $i$，对所有 key 下标 $j$ 做 softmax，即 $\sum_j A_{ij}=1$。如果一开始就把 $Q$ 和 $K$ 的维度写成 $n \times d_k$，那么 $S=QK^T$；如果写成 $d_k \times n$，那么 $S=Q^TK$。两种写法里第 $i$ 行始终是第 $i$ 个 query、第 $j$ 列始终是第 $j$ 个 key，归一化都是固定 $i$ 对 $j$ 求和（沿行方向），本质相同，只是矩阵转置了。
 
 :::
 
-随后用注意力权重矩阵 $A$ 加权 Value 矩阵 $V$，得到输出矩阵 $Z$：
+随后用注意力权重矩阵 $A$ 加权 Value 矩阵 $V$，得到输出矩阵 $Z$。这里 $A$ 的每一行是概率分布，第 $i$ 行表示第 $i$ 个词元对所有词元的注意力分布，矩阵乘法理解成: $Z$ 的每一列 $\mathbf{z_i}$ 是 $V$ 的列按 $A$ 第 $i$ 行元素加权求和
+
+$$
+\mathbf{z}_i = \sum_{j=1}^n A_{ij}\mathbf{v_j}
+$$
 
 $$
 Z = VA^T = V \cdot \text{softmax}\left(\frac{Q^T K}{\sqrt{d_k}}\right)^T
 $$
 
-这个输出矩阵 $Z \in \mathbb{R}^{d_v \times n}$，每一列 $\mathbf{z_i}$ 是第 $i$ 个词元的输出向量，它是所有词元的值向量的加权和，权重由注意力机制决定。
+:::tip
+
+维度变化： $\mathbb{R}^{d_v\times n}\cdot \mathbb{R}^{n\times n} \rightarrow \mathbb{R}^{d_v\times n}$
+
+ps:如果这里按行优先的代码表示，$V$ 的形状是 $n\times d_v$，$A$ 的形状是 $n\times n$，那么输出矩阵 $Z=AV$，形状是 $n\times d_v$。
+
+:::
 
 在transformer模块中，注意力层后面跟的是一个残差连接和一个归一化层，最终输出为：
 

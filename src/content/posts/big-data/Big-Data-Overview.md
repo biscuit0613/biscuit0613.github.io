@@ -9,9 +9,6 @@ order: 1
 draft: false 
 lang: ''
 ---
-
-大数据不是某一种算法，而是一套在单机存不下、算不动时组织存储与计算的系统方法。它要同时解决四件事：数据存得住、任务算得动、结果查得快、结论看得懂。本文给出整体地图，具体机制分散在后续各篇。
-
 ## 数据特征：5V
 
 | 维度 | 含义 | 对系统的要求 |
@@ -103,7 +100,6 @@ HDFS 负责“文件怎么放”，MapReduce 负责“批任务怎么算”，YA
 - 缩放：[特征缩放：标准化、归一化与稳健缩放](/posts/machine-learning/feature-scaling/)
 - 分类、聚类与降维：[聚类基础](/posts/machine-learning/cluster/)、[降维总览](/posts/machine-learning/dimreduction/)
 
-不是所有“看起来很大”的数据都需要集群。抽样后能放进内存的数据，单机库往往更快、更便宜；大数据栈的价值在数据确实超过单机容量，或需要持续增量处理的时候。
 
 ## 文章地图
 
@@ -115,8 +111,7 @@ HDFS 负责“文件怎么放”，MapReduce 负责“批任务怎么算”，YA
 | [Spark](/posts/big-data/spark/) | RDD、DAG 与 Stage 如何组织内存计算与容错？ |
 | [HBase](/posts/big-data/hbase/) | 如何在 HDFS 上做按行键的随机读写？ |
 | [NoSQL](/posts/big-data/nosql/) | 非关系型数据库如何分类，CAP/BASE 怎么取舍？ |
-| [可视化基础](/posts/big-data/big-data-visualization-basics/) | 视觉编码与感知原则如何决定图表设计？ |
-| [可视化方法](/posts/big-data/big-data-visualization-methods/) | 空间、时变、文本、图与高维数据各用什么方法？ |
+
 
 :::tip
 

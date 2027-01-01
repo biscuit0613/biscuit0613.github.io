@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lattice LSTM 与原始 LSTM 数据流对比图</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- KaTeX CSS & JS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+
+    /* Interactive SVG Node styling */
+    .diagram-node {
+      cursor: pointer;
+      transition: filter 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+    }
+    .diagram-node:hover {
+      filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.16));
+    }
+    .diagram-node.active-node > rect,
+    .diagram-node.active-node > circle,
+    .diagram-node.active-node > ellipse {
+      stroke-width: 2.5px !important;
+      filter: drop-shadow(0 0 8px rgba(14, 116, 144, 0.35));
+    }
+
+    /* Make foreignObject KaTeX labels crisp and non-clipping */
+    .math-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      line-height: 1.15;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .math-label-left {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .math-label .katex, .math-label-left .katex {
+      font-size: 1em;
+    }
+    .math-sm .katex {
+      font-size: 0.88em;
+    }
+    .math-xs .katex {
+      font-size: 0.78em;
+    }
+
+    /* Smooth container transitions */
+    .module-card {
+      transition: all 0.25s ease;
+    }
+    /* Custom scrollbar for SVG horizontal scroll on mobile */
+    .svg-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .svg-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+    .svg-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+          Lattice LSTM：字词格数据流对比
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+          Vanilla LSTM (Pure Character Path) vs. Lattice LSTM (Word-Character Multi-Path Fusion) · KaTeX 矢量公式渲染
+        </p>
+      </div>
+
+      <!-- View Switcher Tabs -->
+      <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 self-start md:self-auto" role="tablist">
+        <button id="tab-compare" onclick="switchView('compare')" class="view-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-white text-slate-900 shadow-sm">
+          对比视图
+        </button>
+        <button id="tab-vanilla" onclick="switchView('vanilla')" class="view-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-slate-900">
+          仅看原始 LSTM
+        </button>
+        <button id="tab-lattice" onclick="switchView('lattice')" class="view-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-slate-900">
+          仅看 Lattice LSTM
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Interactive Hint & Active Node Inspector Bar -->
+    <div id="inspector-bar" class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-3">
+        <div id="inspector-badge" class="w-2.5 h-2.5 rounded-full bg-teal-600 mt-1.5 sm:mt-0 shrink-0"></div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="inspector-title" class="text-sm font-semibold text-slate-800">点击图中任意计算节点或路径</span>
+            <span id="inspector-tag" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">交互说明</span>
+          </div>
+          <p id="inspector-desc" class="text-xs text-slate-500 mt-0.5">
+            点击下方结构图中的门控单元（\(\sigma\)、\(\tanh\)、\(\odot\)、\(\text{Softmax}\)）或宏单元（\(\text{LSTM}^c\)、\(\text{LSTM}^w\)），可在此处查看对应的精确数学定义与作用说明。
+          </p>
+        </div>
+      </div>
+      <div id="inspector-formula" class="bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-2 text-sm text-slate-800 shrink-0 overflow-x-auto max-w-full">
+        $$\mathbf{c}^c_t = \alpha_t^c \odot \widetilde{\mathbf{c}}^c_t + \sum_{j=1}^{k}\alpha_{s_j,t}^c \odot \mathbf{c}^{w}_{s_j,t} + \mathbf{f}^c_t \odot \mathbf{c}^c_{t-1}$$
+      </div>
+    </div>
+
+    <!-- Module 1: Vanilla LSTM -->
+    <section id="module-vanilla" class="module-card bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-sky-50/80 to-white border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-sky-600 text-white text-xs font-bold">1</span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">
+            原始 LSTM（Vanilla LSTM）— 纯字符序列路径
+          </h2>
+        </div>
+        <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 border border-sky-200/60">
+          Character Path Only ($\text{LSTM}^c$)
+        </span>
+      </div>
+
+      <div class="p-4 sm:p-6 svg-scroll overflow-x-auto">
+        <svg viewBox="0 0 1160 330" class="w-full min-w-[960px] h-auto select-none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow-char" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#476b8a" />
+            </marker>
+            <marker id="arrow-char-light" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#64748b" />
+            </marker>
+          </defs>
+
+          <!-- Sub-label Left -->
+          <foreignObject x="20" y="12" width="330" height="24"><div class="math-label-left math-sm text-slate-700 font-semibold">\(\text{宏观序列展开（Unrolled Sequence）}\)</div></foreignObject>
+          <!-- Sub-label Right -->
+          <foreignObject x="580" y="12" width="390" height="24"><div class="math-label-left math-sm text-slate-700 font-semibold">\(\text{Standard LSTM Cell 内部数据流（Position } t\text{）}\)</div></foreignObject>
+
+          <!-- Dashed Zoom Connection Cone -->
+          <path d="M 295 110 L 590 46" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5,4" fill="none" />
+          <path d="M 295 215 L 590 282" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5,4" fill="none" />
+
+          <!-- ==================== LEFT: UNROLLED VANILLA LSTM ==================== -->
+          <!-- Position labels -->
+          <foreignObject x="50" y="63" width="110" height="24"><div class="math-label math-sm text-slate-600">\(\text{Position } t-1\)</div></foreignObject>
+          <foreignObject x="200" y="63" width="110" height="24"><div class="math-label math-sm text-slate-900 font-semibold">\(\text{Position } t\)</div></foreignObject>
+          <foreignObject x="350" y="63" width="110" height="24"><div class="math-label math-sm text-slate-600">\(\text{Position } t+1\)</div></foreignObject>
+
+          <!-- Horizontal c^c chain -->
+          <line x1="20" y1="132" x2="62" y2="132" stroke="#476b8a" stroke-width="2" marker-end="url(#arrow-char)" />
+          <line x1="145" y1="132" x2="212" y2="132" stroke="#476b8a" stroke-width="2" marker-end="url(#arrow-char)" />
+          <line x1="295" y1="132" x2="362" y2="132" stroke="#476b8a" stroke-width="2" marker-end="url(#arrow-char)" />
+          <line x1="445" y1="132" x2="495" y2="132" stroke="#476b8a" stroke-width="2" marker-end="url(#arrow-char)" />
+
+          <!-- Horizontal h^c chain -->
+          <line x1="20" y1="190" x2="62" y2="190" stroke="#476b8a" stroke-width="2" marker-end="url(#arrow-char)" />
+          <line x1="145" y1="190" x2="212" y2="190" stroke="#476b8a" stroke-width="2" marker-end="url(#arrow-char)" />
+          <line x1="295" y1="190" x2="362" y2="190" stroke="#476b8a" stroke-width="2" marker-end="url(#arrow-char)" />
+          <line x1="445" y1="190" x2="495" y2="190" stroke="#476b8a" stroke-width="2" marker-end="url(#arrow-char)" />
+
+          <!-- c^c and h^c chain labels -->
+          <foreignObject x="20" y="106" width="38" height="24"><div class="math-label math-sm text-slate-700">\(\mathbf{c}^c\)</div></foreignObject>
+          <foreignObject x="160" y="106" width="38" height="24"><div class="math-label math-sm text-slate-700">\(\mathbf{c}^c_{t-1}\)</div></foreignObject>
+          <foreignObject x="310" y="106" width="38" height="24"><div class="math-label math-sm text-slate-700">\(\mathbf{c}^c_t\)</div></foreignObject>
+          <foreignObject x="452" y="106" width="38" height="24"><div class="math-label math-sm text-slate-700">\(\mathbf{c}^c_{t+1}\)</div></foreignObject>
+
+          <foreignObject x="20" y="164" width="38" height="24"><div class="math-label math-sm text-slate-700">\(\mathbf{h}^c\)</div></foreignObject>
+          <foreignObject x="160" y="164" width="38" height="24"><div class="math-label math-sm text-slate-700">\(\mathbf{h}^c_{t-1}\)</div></foreignObject>
+          <foreignObject x="310" y="164" width="38" height="24"><div class="math-label math-sm text-slate-700">\(\mathbf{h}^c_t\)</div></foreignObject>
+          <foreignObject x="452" y="164" width="38" height="24"><div class="math-label math-sm text-slate-700">\(\mathbf{h}^c_{t+1}\)</div></foreignObject>
+
+          <!-- Vertical x^c inputs -->
+          <line x1="105" y1="265" x2="105" y2="219" stroke="#476b8a" stroke-width="1.8" marker-end="url(#arrow-char)" />
+          <line x1="255" y1="265" x2="255" y2="219" stroke="#476b8a" stroke-width="1.8" marker-end="url(#arrow-char)" />
+          <line x1="405" y1="265" x2="405" y2="219" stroke="#476b8a" stroke-width="1.8" marker-end="url(#arrow-char)" />
+          <foreignObject x="80" y="268" width="50" height="28"><div class="math-label math-sm text-slate-800">\(\mathbf{x}^c_{t-1}\)</div></foreignObject>
+          <foreignObject x="230" y="268" width="50" height="28"><div class="math-label math-sm text-slate-800">\(\mathbf{x}^c_t\)</div></foreignObject>
+          <foreignObject x="380" y="268" width="50" height="28"><div class="math-label math-sm text-slate-800">\(\mathbf{x}^c_{t+1}\)</div></foreignObject>
+
+          <!-- LSTM^c Macro Box t-1 -->
+          <g class="diagram-node" onclick="inspectNode('vanilla-macro')">
+            <rect x="65" y="108" width="80" height="106" rx="12" fill="#e6f2f8" stroke="#6c9ab8" stroke-width="1.5" />
+            <rect x="75" y="140" width="60" height="42" rx="7" fill="#cbe3f0" stroke="#5384a6" stroke-width="1.2" />
+            <foreignObject x="75" y="140" width="60" height="42"><div class="math-label text-slate-900 font-semibold">\(\text{LSTM}^c\)</div></foreignObject>
+          </g>
+
+          <!-- LSTM^c Macro Box t (Highlighted) -->
+          <g class="diagram-node" onclick="inspectNode('vanilla-macro')">
+            <rect x="215" y="108" width="80" height="106" rx="12" fill="#dbeefa" stroke="#3b78a0" stroke-width="2" />
+            <rect x="225" y="140" width="60" height="42" rx="7" fill="#b6d9ee" stroke="#2c6387" stroke-width="1.4" />
+            <foreignObject x="225" y="140" width="60" height="42"><div class="math-label text-slate-900 font-semibold">\(\text{LSTM}^c\)</div></foreignObject>
+          </g>
+
+          <!-- LSTM^c Macro Box t+1 -->
+          <g class="diagram-node" onclick="inspectNode('vanilla-macro')">
+            <rect x="365" y="108" width="80" height="106" rx="12" fill="#e6f2f8" stroke="#6c9ab8" stroke-width="1.5" />
+            <rect x="375" y="140" width="60" height="42" rx="7" fill="#cbe3f0" stroke="#5384a6" stroke-width="1.2" />
+            <foreignObject x="375" y="140" width="60" height="42"><div class="math-label text-slate-900 font-semibold">\(\text{LSTM}^c\)</div></foreignObject>
+          </g>
+
+          <!-- Note under left side -->
+          <foreignObject x="30" y="298" width="450" height="26"><div class="math-label math-sm text-slate-500">\(\text{单一字符链式传递，无法显式捕捉跨字词汇边界与语义信息}\)</div></foreignObject>
+
+          <!-- ==================== RIGHT: STANDARD LSTM CELL ==================== -->
+          <!-- Outer Cell Frame -->
+          <rect x="590" y="46" width="490" height="236" rx="18" fill="#eaf4f9" stroke="#6c9ab8" stroke-width="1.8" />
+
+          <!-- Input/Output Labels Outside Cell -->
+          <foreignObject x="530" y="80" width="52" height="28"><div class="math-label text-slate-800">\(\mathbf{c}^c_{t-1}\)</div></foreignObject>
+          <foreignObject x="530" y="232" width="52" height="28"><div class="math-label text-slate-800">\(\mathbf{h}^c_{t-1}\)</div></foreignObject>
+          <foreignObject x="598" y="290" width="44" height="28"><div class="math-label text-slate-800">\(\mathbf{x}^c_t\)</div></foreignObject>
+          <foreignObject x="1090" y="80" width="52" height="28"><div class="math-label text-slate-800">\(\mathbf{c}^c_t\)</div></foreignObject>
+          <foreignObject x="1090" y="232" width="52" height="28"><div class="math-label text-slate-800">\(\mathbf{h}^c_t\)</div></foreignObject>
+          <foreignObject x="1015" y="16" width="44" height="26"><div class="math-label text-slate-800">\(\mathbf{h}^c_t\)</div></foreignObject>
+
+          <!-- Top Cell State Line: c_{t-1} -> (x) -> (+) -> c_t -->
+          <line x1="576" y1="94" x2="652" y2="94" stroke="#476b8a" stroke-width="2.2" marker-end="url(#arrow-char)" />
+          <line x1="680" y1="94" x2="774" y2="94" stroke="#476b8a" stroke-width="2.2" marker-end="url(#arrow-char)" />
+          <line x1="802" y1="94" x2="1088" y2="94" stroke="#476b8a" stroke-width="2.2" marker-end="url(#arrow-char)" />
+
+          <!-- Bottom Input Line: h_{t-1} and x_t concat into 4 gates -->
+          <line x1="576" y1="246" x2="944" y2="246" stroke="#476b8a" stroke-width="2" />
+          <line x1="620" y1="288" x2="620" y2="251" stroke="#476b8a" stroke-width="2" />
+          <!-- Junction curve x_t merges into h_{t-1} -->
+          <path d="M 620 256 Q 620 246 630 246" stroke="#476b8a" stroke-width="2" fill="none" />
+
+          <!-- Vertical branches to f, i, c~, o -->
+          <line x1="666" y1="246" x2="666" y2="213" stroke="#476b8a" stroke-width="1.6" marker-end="url(#arrow-char)" />
+          <line x1="742" y1="246" x2="742" y2="213" stroke="#476b8a" stroke-width="1.6" marker-end="url(#arrow-char)" />
+          <line x1="836" y1="246" x2="836" y2="213" stroke="#476b8a" stroke-width="1.6" marker-end="url(#arrow-char)" />
+          <line x1="944" y1="246" x2="944" y2="213" stroke="#476b8a" stroke-width="1.6" marker-end="url(#arrow-char)" />
+
+          <!-- Outputs from gates up -->
+          <!-- f_t to top multiply -->
+          <line x1="666" y1="175" x2="666" y2="111" stroke="#476b8a" stroke-width="1.6" marker-end="url(#arrow-char)" />
+          <!-- i_t to mid multiply -->
+          <path d="M 742 175 L 742 150 Q 742 142 752 142 L 772 142" stroke="#476b8a" stroke-width="1.6" fill="none" marker-end="url(#arrow-char)" />
+          <!-- c~_t to mid multiply -->
+          <path d="M 836 175 L 836 150 Q 836 142 826 142 L 804 142" stroke="#476b8a" stroke-width="1.6" fill="none" marker-end="url(#arrow-char)" />
+          <!-- mid multiply to top add -->
+          <line x1="788" y1="128" x2="788" y2="111" stroke="#476b8a" stroke-width="1.6" marker-end="url(#arrow-char)" />
+
+          <!-- c_t branch down to tanh -> output multiply -->
+          <line x1="1010" y1="94" x2="1010" y2="132" stroke="#476b8a" stroke-width="1.6" marker-end="url(#arrow-char)" />
+          <line x1="1010" y1="162" x2="1010" y2="179" stroke="#476b8a" stroke-width="1.6" marker-end="url(#arrow-char)" />
+          <!-- o_t to output multiply (right edge of o box -> output ⊙) -->
+          <line x1="978" y1="194" x2="994" y2="194" stroke="#476b8a" stroke-width="1.6" marker-end="url(#arrow-char)" />
+          <!-- Output multiply down to h_t and up to h_t -->
+          <line x1="1010" y1="208" x2="1010" y2="246" stroke="#476b8a" stroke-width="1.8" />
+          <line x1="1010" y1="246" x2="1088" y2="246" stroke="#476b8a" stroke-width="2" marker-end="url(#arrow-char)" />
+          <!-- Branch up to top h^c_t -->
+          <path d="M 1037 246 L 1037 44" stroke="#476b8a" stroke-width="1.8" fill="none" marker-end="url(#arrow-char)" />
+
+          <!-- Gate Boxes -->
+          <!-- f_t -->
+          <g class="diagram-node" onclick="inspectNode('v-f')">
+            <rect x="632" y="175" width="68" height="36" rx="7" fill="#fff9db" stroke="#d4a72c" stroke-width="1.3" />
+            <foreignObject x="632" y="175" width="68" height="36"><div class="math-label math-xs text-slate-900">\(\mathbf{f}^c_t = \sigma(\cdot)\)</div></foreignObject>
+          </g>
+          <!-- i_t -->
+          <g class="diagram-node" onclick="inspectNode('v-i')">
+            <rect x="708" y="175" width="68" height="36" rx="7" fill="#fff9db" stroke="#d4a72c" stroke-width="1.3" />
+            <foreignObject x="708" y="175" width="68" height="36"><div class="math-label math-xs text-slate-900">\(\mathbf{i}^c_t = \sigma(\cdot)\)</div></foreignObject>
+          </g>
+          <!-- c~_t -->
+          <g class="diagram-node" onclick="inspectNode('v-c-tilde')">
+            <rect x="795" y="175" width="82" height="36" rx="7" fill="#f1f5f9" stroke="#64748b" stroke-width="1.3" />
+            <foreignObject x="795" y="175" width="82" height="36"><div class="math-label math-xs text-slate-900">\(\widetilde{\mathbf{c}}^c_t = \tanh(\cdot)\)</div></foreignObject>
+          </g>
+          <!-- o_t -->
+          <g class="diagram-node" onclick="inspectNode('v-o')">
+            <rect x="910" y="175" width="68" height="36" rx="7" fill="#fff9db" stroke="#d4a72c" stroke-width="1.3" />
+            <foreignObject x="910" y="175" width="68" height="36"><div class="math-label math-xs text-slate-900">\(\mathbf{o}^c_t = \sigma(\cdot)\)</div></foreignObject>
+          </g>
+
+          <!-- tanh on output branch -->
+          <g class="diagram-node" onclick="inspectNode('v-h')">
+            <ellipse cx="1010" cy="147" rx="26" ry="14" fill="#fee2e2" stroke="#dc2626" stroke-width="1.2" />
+            <foreignObject x="984" y="133" width="52" height="28"><div class="math-label math-xs text-red-900">\(\tanh\)</div></foreignObject>
+          </g>
+
+          <!-- Pointwise Ops -->
+          <!-- Top multiply (f * c_{t-1}) -->
+          <g class="diagram-node" onclick="inspectNode('v-c')">
+            <circle cx="666" cy="94" r="14" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" />
+            <foreignObject x="652" y="80" width="28" height="28"><div class="math-label text-orange-950 font-semibold">\(\odot\)</div></foreignObject>
+          </g>
+          <!-- Mid multiply (i * c~) -->
+          <g class="diagram-node" onclick="inspectNode('v-c')">
+            <circle cx="788" cy="142" r="13" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" />
+            <foreignObject x="775" y="129" width="26" height="26"><div class="math-label math-sm text-orange-950 font-semibold">\(\odot\)</div></foreignObject>
+          </g>
+          <!-- Top add (+) -->
+          <g class="diagram-node" onclick="inspectNode('v-c')">
+            <circle cx="788" cy="94" r="14" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4" />
+            <foreignObject x="774" y="80" width="28" height="28"><div class="math-label text-blue-950 font-semibold">\(+\)</div></foreignObject>
+          </g>
+          <!-- Output multiply (o * tanh(c)) -->
+          <g class="diagram-node" onclick="inspectNode('v-h')">
+            <circle cx="1010" cy="194" r="14" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" />
+            <foreignObject x="996" y="180" width="28" height="28"><div class="math-label text-orange-950 font-semibold">\(\odot\)</div></foreignObject>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Module 2: Lattice LSTM -->
+    <section id="module-lattice" class="module-card bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+      <div class="px-5 py-3.5 bg-gradient-to-r from-orange-50/70 via-emerald-50/40 to-white border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-orange-500 text-white text-xs font-bold">2</span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">
+            Lattice LSTM（字词格 LSTM）— 字词多路径融合
+          </h2>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200/60">
+            Character Path ($\text{LSTM}^c$)
+          </span>
+          <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-orange-100 text-orange-800 border border-orange-200/60">
+            Word Path ($\text{LSTM}^w$)
+          </span>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-6 svg-scroll overflow-x-auto">
+        <svg viewBox="0 0 1180 410" class="w-full min-w-[1000px] h-auto select-none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow-word" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706" />
+            </marker>
+            <marker id="arrow-fusion" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2f855a" />
+            </marker>
+          </defs>
+
+          <!-- Sub-labels -->
+          <foreignObject x="20" y="12" width="400" height="24"><div class="math-label-left math-sm text-slate-700 font-semibold">\(\text{宏观字词格路径（Word Lattice Path： } s \to t \text{）}\)</div></foreignObject>
+          <foreignObject x="530" y="12" width="390" height="24"><div class="math-label-left math-sm text-slate-700 font-semibold">\(\text{Lattice Fusion Cell 内部数据流（Position } t\text{）}\)</div></foreignObject>
+
+          <!-- Dashed Zoom Connection Cone -->
+          <path d="M 412 225 L 540 50" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5,4" fill="none" />
+          <path d="M 412 332 L 540 365" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="5,4" fill="none" />
+
+          <!-- ==================== LEFT: MACRO WORD LATTICE PATH ==================== -->
+          <!-- Word Lattice Box (Orange) -->
+          <g class="diagram-node" onclick="inspectNode('l-word-cell')">
+            <rect x="135" y="64" width="210" height="122" rx="14" fill="#fff7ed" stroke="#f59e0b" stroke-width="1.8" />
+            <foreignObject x="140" y="67" width="200" height="24"><div class="math-label math-sm text-amber-700 font-semibold">\(\text{Word Lattice Path}\)</div></foreignObject>
+            <!-- Inner LSTM^w box -->
+            <rect x="164" y="97" width="152" height="48" rx="9" fill="#fed7aa" stroke="#d97706" stroke-width="1.5" />
+            <foreignObject x="164" y="97" width="152" height="48"><div class="math-label text-orange-950 font-bold">\(\text{LSTM}^w\)</div></foreignObject>
+            <foreignObject x="139" y="152" width="202" height="28"><div class="math-label math-sm text-orange-900">\(\text{仅计算 } \mathbf{c}^w_{s,t}\text{，无输出门 } \mathbf{o}^w\)</div></foreignObject>
+          </g>
+
+          <!-- Word embedding x^w_{s,t} entering LSTM^w -->
+          <line x1="78" y1="125" x2="161" y2="125" stroke="#d97706" stroke-width="2" marker-end="url(#arrow-word)" />
+          <foreignObject x="14" y="102" width="62" height="46">
+            <div class="math-label flex-col text-orange-900">
+              <span class="math-sm text-amber-700">\(\text{词 } w_{s,t}\)</span>
+              <span class="math-sm">\(\mathbf{x}^w_{s,t}\)</span>
+            </div>
+          </foreignObject>
+
+          <!-- h^c_s and c^c_s leaving Char s up to LSTM^w -->
+          <path d="M 105 225 L 105 124 Q 105 112 117 112 L 161 112" stroke="#476b8a" stroke-width="1.8" fill="none" marker-end="url(#arrow-char)" />
+          <path d="M 122 225 L 122 144 Q 122 132 134 132 L 161 132" stroke="#476b8a" stroke-width="1.8" fill="none" marker-end="url(#arrow-char)" />
+          <foreignObject x="58" y="176" width="44" height="24"><div class="math-label math-sm text-slate-700">\(\mathbf{h}^c_s\)</div></foreignObject>
+          <foreignObject x="122" y="192" width="40" height="24"><div class="math-label math-sm text-slate-700">\(\mathbf{c}^c_s\)</div></foreignObject>
+
+          <!-- c^w_{s,t} leaving Word Lattice Box down to Char t -->
+          <path d="M 316 125 L 368 125 Q 382 125 382 139 L 382 222" stroke="#d97706" stroke-width="2.2" fill="none" marker-end="url(#arrow-word)" />
+          <foreignObject x="386" y="152" width="50" height="28"><div class="math-label math-sm text-orange-900 font-semibold">\(\mathbf{c}^w_{s,t}\)</div></foreignObject>
+
+          <!-- Horizontal Char Path Lines -->
+          <line x1="20" y1="252" x2="68" y2="252" stroke="#476b8a" stroke-width="2" marker-end="url(#arrow-char)" />
+          <line x1="20" y1="306" x2="68" y2="306" stroke="#476b8a" stroke-width="2" marker-end="url(#arrow-char)" />
+
+          <!-- Dashed gap between s and t -->
+          <line x1="154" y1="252" x2="215" y2="252" stroke="#476b8a" stroke-width="2" />
+          <foreignObject x="220" y="238" width="44" height="28"><div class="math-label text-slate-500">\(\cdots\)</div></foreignObject>
+          <line x1="268" y1="252" x2="328" y2="252" stroke="#476b8a" stroke-width="2" marker-end="url(#arrow-char)" />
+
+          <line x1="154" y1="306" x2="215" y2="306" stroke="#476b8a" stroke-width="2" />
+          <foreignObject x="220" y="292" width="44" height="28"><div class="math-label text-slate-500">\(\cdots\)</div></foreignObject>
+          <line x1="268" y1="306" x2="328" y2="306" stroke="#476b8a" stroke-width="2" marker-end="url(#arrow-char)" />
+
+          <!-- Out of Char t -->
+          <line x1="412" y1="252" x2="462" y2="252" stroke="#476b8a" stroke-width="2" marker-end="url(#arrow-char)" />
+          <line x1="412" y1="306" x2="462" y2="306" stroke="#476b8a" stroke-width="2" marker-end="url(#arrow-char)" />
+
+          <!-- Char s Box -->
+          <g class="diagram-node" onclick="inspectNode('vanilla-macro')">
+            <rect x="72" y="226" width="82" height="106" rx="12" fill="#e6f2f8" stroke="#6c9ab8" stroke-width="1.5" />
+            <rect x="83" y="258" width="60" height="42" rx="7" fill="#cbe3f0" stroke="#5384a6" stroke-width="1.2" />
+            <foreignObject x="83" y="258" width="60" height="42"><div class="math-label text-slate-900 font-semibold">\(\text{LSTM}^c\)</div></foreignObject>
+          </g>
+          <line x1="113" y1="366" x2="113" y2="335" stroke="#476b8a" stroke-width="1.8" marker-end="url(#arrow-char)" />
+          <foreignObject x="82" y="368" width="62" height="32">
+            <div class="math-label flex-col text-slate-800">
+              <span class="math-sm text-slate-500">\(\text{Char } s\)</span>
+              <span class="math-sm">\(\mathbf{x}^c_s\)</span>
+            </div>
+          </foreignObject>
+
+          <!-- Char t Box (Green Fusion) -->
+          <g class="diagram-node" onclick="inspectNode('l-fusion-cell')">
+            <rect x="331" y="226" width="82" height="106" rx="12" fill="#e6f4ea" stroke="#48bb78" stroke-width="2" />
+            <rect x="342" y="258" width="60" height="42" rx="7" fill="#c6f6d5" stroke="#2f855a" stroke-width="1.4" />
+            <foreignObject x="342" y="258" width="60" height="42"><div class="math-label text-emerald-950 font-semibold">\(\text{LSTM}^c\)</div></foreignObject>
+          </g>
+          <line x1="372" y1="366" x2="372" y2="335" stroke="#476b8a" stroke-width="1.8" marker-end="url(#arrow-char)" />
+          <foreignObject x="341" y="368" width="62" height="32">
+            <div class="math-label flex-col text-slate-800">
+              <span class="math-sm text-emerald-700">\(\text{Char } t\)</span>
+              <span class="math-sm">\(\mathbf{x}^c_t\)</span>
+            </div>
+          </foreignObject>
+
+          <!-- ==================== RIGHT: LATTICE FUSION CELL ==================== -->
+          <!-- Outer Green Cell Box -->
+          <rect x="540" y="50" width="615" height="315" rx="18" fill="#f0f9f4" stroke="#48bb78" stroke-width="1.8" />
+
+          <!-- Left Inputs to Fusion Cell -->
+          <!-- c^c_{t-1} -->
+          <foreignObject x="480" y="80" width="52" height="28"><div class="math-label text-slate-800">\(\mathbf{c}^c_{t-1}\)</div></foreignObject>
+          <line x1="528" y1="94" x2="604" y2="94" stroke="#476b8a" stroke-width="2.2" marker-end="url(#arrow-char)" />
+
+          <!-- Multiple c^w_{s_j, t} inputs -->
+          <foreignObject x="478" y="156" width="54" height="26"><div class="math-label math-sm text-orange-900">\(\mathbf{c}^w_{s_1,t}\)</div></foreignObject>
+          <foreignObject x="487" y="183" width="36" height="34"><div class="math-label text-amber-700">\(\vdots\)</div></foreignObject>
+          <foreignObject x="478" y="218" width="54" height="26"><div class="math-label math-sm text-orange-900">\(\mathbf{c}^w_{s_k,t}\)</div></foreignObject>
+
+          <line x1="532" y1="169" x2="578" y2="195" stroke="#d97706" stroke-width="1.8" marker-end="url(#arrow-word)" />
+          <line x1="532" y1="231" x2="578" y2="210" stroke="#d97706" stroke-width="1.8" marker-end="url(#arrow-word)" />
+
+          <!-- Bottom Inputs: h^c_{t-1} and x^c_t -->
+          <foreignObject x="480" y="324" width="52" height="28"><div class="math-label text-slate-800">\(\mathbf{h}^c_{t-1}\)</div></foreignObject>
+          <foreignObject x="548" y="374" width="44" height="28"><div class="math-label text-slate-800">\(\mathbf{x}^c_t\)</div></foreignObject>
+          <line x1="528" y1="338" x2="1000" y2="338" stroke="#476b8a" stroke-width="2" />
+          <line x1="570" y1="372" x2="570" y2="338" stroke="#476b8a" stroke-width="2" />
+
+          <!-- f^c_t forget gate multiply -->
+          <g class="diagram-node" onclick="inspectNode('l-fusion-c')">
+            <circle cx="620" cy="94" r="14" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" />
+            <foreignObject x="606" y="80" width="28" height="28"><div class="math-label text-orange-950 font-semibold">\(\odot\)</div></foreignObject>
+          </g>
+          <line x1="620" y1="338" x2="620" y2="111" stroke="#476b8a" stroke-width="1.3" stroke-dasharray="3,2" />
+          <g class="diagram-node" onclick="inspectNode('v-f')">
+            <rect x="592" y="286" width="56" height="30" rx="6" fill="#fff9db" stroke="#d4a72c" stroke-width="1.2" />
+            <foreignObject x="592" y="286" width="56" height="30"><div class="math-label math-xs text-slate-900">\(\mathbf{f}^c_t\)</div></foreignObject>
+          </g>
+
+          <!-- Line from f*c_{t-1} to Final c^c_t Update Box -->
+          <line x1="634" y1="94" x2="736" y2="94" stroke="#476b8a" stroke-width="2.2" marker-end="url(#arrow-char)" />
+
+          <!-- Word Fusion Gate Box (Orange) -->
+          <g class="diagram-node" onclick="inspectNode('l-gate-word')">
+            <rect x="580" y="175" width="160" height="58" rx="9" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5" />
+            <foreignObject x="582" y="178" width="156" height="52">
+              <div class="math-label math-xs text-orange-950">
+                \(\mathbf{i}^c_{s,t} = \sigma\!\big(W^l[\mathbf{x}^c_t;\mathbf{c}^w_{s,t}]+\mathbf{b}^l\big)\)
+              </div>
+            </foreignObject>
+          </g>
+          <!-- x^c_t also feeds into i^c_{s,t} -->
+          <path d="M 570 338 L 570 220 L 578 220" stroke="#476b8a" stroke-width="1.3" stroke-dasharray="3,2" fill="none" />
+
+          <!-- Character Input Gate i^c_t Box -->
+          <g class="diagram-node" onclick="inspectNode('v-i')">
+            <rect x="668" y="286" width="82" height="32" rx="6" fill="#fff9db" stroke="#d4a72c" stroke-width="1.3" />
+            <foreignObject x="668" y="286" width="82" height="32"><div class="math-label math-xs text-slate-900">\(\mathbf{i}^c_t = \sigma(\cdot)\)</div></foreignObject>
+          </g>
+          <line x1="709" y1="338" x2="709" y2="321" stroke="#476b8a" stroke-width="1.6" marker-end="url(#arrow-char)" />
+
+          <!-- Arrows into Softmax Box -->
+          <line x1="740" y1="204" x2="778" y2="204" stroke="#d97706" stroke-width="1.9" marker-end="url(#arrow-word)" />
+          <path d="M 750 302 L 764 302 Q 772 302 772 294 L 772 238 L 778 238" stroke="#476b8a" stroke-width="1.7" fill="none" marker-end="url(#arrow-char)" />
+
+          <!-- Softmax Weight Allocation Box -->
+          <g class="diagram-node" onclick="inspectNode('l-softmax')">
+            <rect x="780" y="150" width="214" height="122" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8" />
+            <foreignObject x="786" y="153" width="202" height="24"><div class="math-label math-sm text-amber-950 font-semibold">\(\text{Softmax 权重分配}\)</div></foreignObject>
+            <foreignObject x="786" y="176" width="202" height="44">
+              <div class="math-label math-xs text-slate-900">
+                \(\alpha^c_{s,t} = \dfrac{\exp(\mathbf{i}^c_{s,t})}{\exp(\mathbf{i}^c_t)+\sum_{j=1}^{k}\exp(\mathbf{i}^c_{s_j,t})}\)
+              </div>
+            </foreignObject>
+            <foreignObject x="786" y="222" width="202" height="44">
+              <div class="math-label math-xs text-slate-900">
+                \(\alpha^c_t = \dfrac{\exp(\mathbf{i}^c_t)}{\exp(\mathbf{i}^c_t)+\sum_{j=1}^{k}\exp(\mathbf{i}^c_{s_j,t})}\)
+              </div>
+            </foreignObject>
+          </g>
+
+          <!-- Final Cell State Update Box (Top Center-Right) -->
+          <g class="diagram-node" onclick="inspectNode('l-fusion-c')">
+            <rect x="740" y="68" width="276" height="52" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8" />
+            <foreignObject x="742" y="70" width="272" height="48">
+              <div class="math-label math-xs text-emerald-950">
+                \(\mathbf{c}^c_t = \alpha^c_t \odot \widetilde{\mathbf{c}}^c_t + \sum_{j=1}^k \alpha^c_{s_j,t} \odot \mathbf{c}^w_{s_j,t} + \mathbf{f}^c_t \odot \mathbf{c}^c_{t-1}\)
+              </div>
+            </foreignObject>
+          </g>
+
+          <!-- Arrow from Softmax up to c^c_t Update Box -->
+          <line x1="887" y1="150" x2="887" y2="123" stroke="#d97706" stroke-width="2" marker-end="url(#arrow-word)" />
+
+          <!-- Output c^c_t line out -->
+          <line x1="1016" y1="94" x2="1152" y2="94" stroke="#2f855a" stroke-width="2.2" marker-end="url(#arrow-fusion)" />
+          <foreignObject x="1156" y="80" width="24" height="28"><div class="math-label math-sm text-emerald-900 font-semibold">\(\mathbf{c}^c_t\)</div></foreignObject>
+
+          <!-- Final Output Gate h^c_t Box -->
+          <g class="diagram-node" onclick="inspectNode('v-h')">
+            <rect x="1032" y="156" width="110" height="46" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6" />
+            <foreignObject x="1032" y="156" width="110" height="46">
+              <div class="math-label math-xs text-emerald-950">
+                \(\mathbf{h}^c_t = \mathbf{o}^c_t \odot \tanh(\mathbf{c}^c_t)\)
+              </div>
+            </foreignObject>
+          </g>
+          <!-- Branch from c^c_t down to h^c_t box -->
+          <line x1="1087" y1="94" x2="1087" y2="153" stroke="#2f855a" stroke-width="1.8" marker-end="url(#arrow-fusion)" />
+          <!-- o^c_t box at bottom right, fed from the h-line -->
+          <line x1="1000" y1="338" x2="1000" y2="321" stroke="#476b8a" stroke-width="1.6" marker-end="url(#arrow-char)" />
+          <g class="diagram-node" onclick="inspectNode('v-o')">
+            <rect x="960" y="286" width="80" height="32" rx="6" fill="#fff9db" stroke="#d4a72c" stroke-width="1.3" />
+            <foreignObject x="960" y="286" width="80" height="32"><div class="math-label math-xs text-slate-900">\(\mathbf{o}^c_t = \sigma(\cdot)\)</div></foreignObject>
+          </g>
+          <path d="M 1040 302 L 1066 302 Q 1076 302 1076 292 L 1076 205" stroke="#476b8a" stroke-width="1.6" fill="none" marker-end="url(#arrow-char)" />
+          <!-- Output h^c_t arrow right -->
+          <line x1="1142" y1="179" x2="1152" y2="179" stroke="#2f855a" stroke-width="2.2" marker-end="url(#arrow-fusion)" />
+          <foreignObject x="1156" y="165" width="24" height="28"><div class="math-label math-sm text-emerald-900 font-semibold">\(\mathbf{h}^c_t\)</div></foreignObject>
+          <!-- Caption below the fusion frame -->
+          <foreignObject x="597" y="371" width="500" height="26"><div class="math-label math-sm text-slate-500">\(\text{通过 Softmax 动态加权融合当前字符与所有候选词记忆}\)</div></foreignObject>
+        </svg>
+      </div>
+
+      <!-- Word Path Detail: LSTM^w internal cell dataflow -->
+      <div class="border-t border-orange-100 px-4 sm:px-6 pt-5 pb-5 mt-1">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+          <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 border border-orange-200/60 text-[11px] font-semibold">
+            Word Path Cell
+          </span>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">
+            词汇路径 \(\text{LSTM}^w\) 单元内部数据流（span \(s \to t\)）
+          </h3>
+          <span class="text-xs text-slate-400">
+            点门控 / 运算节点查看公式
+          </span>
+        </div>
+        <p class="text-xs text-slate-500 mb-3">
+          词汇单元只有输入门与遗忘门、没有输出门：\(\sigma\) 门控与 \(\tanh\) 候选记忆都由 \([\mathbf{x}^w_{s,t};\mathbf{h}^c_s]\) 计算，更新后的记忆直接输出 \(\mathbf{c}^w_{s,t}\)，交给位置 \(t\) 的字符单元融合。
+        </p>
+        <div class="svg-scroll overflow-x-auto">
+          <svg viewBox="0 0 1180 330" class="w-full min-w-[960px] h-auto select-none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Sub-label -->
+            <foreignObject x="20" y="12" width="430" height="24"><div class="math-label-left math-sm text-slate-700 font-semibold">\(\text{LSTM}^w \text{ 单元内部数据流（Word Path Cell：span } s \to t\text{）}\)</div></foreignObject>
+
+            <!-- Outer Word Cell Frame -->
+            <rect x="100" y="44" width="980" height="230" rx="18" fill="#fff7ed" stroke="#f59e0b" stroke-width="1.8" />
+
+            <!-- Inputs Outside Frame -->
+            <foreignObject x="22" y="68" width="60" height="28"><div class="math-label text-slate-800">\(\mathbf{c}^c_s\)</div></foreignObject>
+            <foreignObject x="22" y="210" width="60" height="28"><div class="math-label text-slate-800">\(\mathbf{h}^c_s\)</div></foreignObject>
+            <foreignObject x="104" y="288" width="94" height="32"><div class="math-label math-sm text-orange-900">\(\mathbf{x}^w_{s,t}\)</div></foreignObject>
+
+            <!-- Top Cell State Line: c^c_s -> (x) -> (+) -> c^w_{s,t} -->
+            <line x1="86" y1="82" x2="162" y2="82" stroke="#476b8a" stroke-width="2.2" marker-end="url(#arrow-char)" />
+            <line x1="194" y1="82" x2="412" y2="82" stroke="#476b8a" stroke-width="2.2" marker-end="url(#arrow-char)" />
+            <line x1="444" y1="82" x2="1066" y2="82" stroke="#d97706" stroke-width="2.2" marker-end="url(#arrow-word)" />
+
+            <!-- Output label -->
+            <foreignObject x="1088" y="68" width="60" height="28"><div class="math-label text-orange-900 font-semibold">\(\mathbf{c}^w_{s,t}\)</div></foreignObject>
+
+            <!-- Bottom Inputs: h^c_s and x^w_{s,t} concat into 3 gates -->
+            <line x1="90" y1="224" x2="495" y2="224" stroke="#476b8a" stroke-width="2" />
+            <line x1="150" y1="284" x2="150" y2="229" stroke="#d97706" stroke-width="2" />
+            <!-- Junction curve x^w merges into h^c_s -->
+            <path d="M 150 234 Q 150 224 160 224" stroke="#d97706" stroke-width="2" fill="none" />
+
+            <!-- Vertical branches to f^w, i^w, c~^w -->
+            <line x1="180" y1="224" x2="180" y2="189" stroke="#476b8a" stroke-width="1.6" marker-end="url(#arrow-char)" />
+            <line x1="365" y1="224" x2="365" y2="189" stroke="#476b8a" stroke-width="1.6" marker-end="url(#arrow-char)" />
+            <line x1="497" y1="224" x2="497" y2="189" stroke="#476b8a" stroke-width="1.6" marker-end="url(#arrow-char)" />
+
+            <!-- Gate outputs up -->
+            <!-- f^w to top multiply -->
+            <line x1="180" y1="150" x2="180" y2="99" stroke="#476b8a" stroke-width="1.6" marker-end="url(#arrow-char)" />
+            <!-- i^w to mid multiply -->
+            <path d="M 365 150 L 365 134 Q 365 128 375 128 L 413 128" stroke="#476b8a" stroke-width="1.6" fill="none" marker-end="url(#arrow-char)" />
+            <!-- c~^w to mid multiply -->
+            <path d="M 497 150 L 497 134 Q 497 128 487 128 L 447 128" stroke="#476b8a" stroke-width="1.6" fill="none" marker-end="url(#arrow-char)" />
+            <!-- mid multiply to top add -->
+            <line x1="430" y1="115" x2="430" y2="99" stroke="#476b8a" stroke-width="1.6" marker-end="url(#arrow-char)" />
+
+            <!-- Gate Boxes -->
+            <!-- f^w -->
+            <g class="diagram-node" onclick="inspectNode('w-f')">
+              <rect x="130" y="150" width="100" height="36" rx="7" fill="#fff9db" stroke="#d4a72c" stroke-width="1.3" />
+              <foreignObject x="130" y="150" width="100" height="36"><div class="math-label math-xs text-slate-900">\(\mathbf{f}^w_{s,t} = \sigma(\cdot)\)</div></foreignObject>
+            </g>
+            <!-- i^w -->
+            <g class="diagram-node" onclick="inspectNode('w-i')">
+              <rect x="315" y="150" width="100" height="36" rx="7" fill="#fff9db" stroke="#d4a72c" stroke-width="1.3" />
+              <foreignObject x="315" y="150" width="100" height="36"><div class="math-label math-xs text-slate-900">\(\mathbf{i}^w_{s,t} = \sigma(\cdot)\)</div></foreignObject>
+            </g>
+            <!-- c~^w -->
+            <g class="diagram-node" onclick="inspectNode('w-c-tilde')">
+              <rect x="445" y="150" width="104" height="36" rx="7" fill="#f1f5f9" stroke="#64748b" stroke-width="1.3" />
+              <foreignObject x="445" y="150" width="104" height="36"><div class="math-label math-xs text-slate-900">\(\widetilde{\mathbf{c}}^w_{s,t} = \tanh(\cdot)\)</div></foreignObject>
+            </g>
+
+            <!-- Pointwise Ops -->
+            <!-- Top multiply (f^w * c^c_s) -->
+            <g class="diagram-node" onclick="inspectNode('w-c')">
+              <circle cx="180" cy="82" r="14" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" />
+              <foreignObject x="166" y="68" width="28" height="28"><div class="math-label text-orange-950 font-semibold">\(\odot\)</div></foreignObject>
+            </g>
+            <!-- Mid multiply (i^w * c~^w) -->
+            <g class="diagram-node" onclick="inspectNode('w-c')">
+              <circle cx="430" cy="128" r="13" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" />
+              <foreignObject x="417" y="115" width="26" height="26"><div class="math-label math-sm text-orange-950 font-semibold">\(\odot\)</div></foreignObject>
+            </g>
+            <!-- Top add (+) -->
+            <g class="diagram-node" onclick="inspectNode('w-c')">
+              <circle cx="430" cy="82" r="14" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4" />
+              <foreignObject x="416" y="68" width="28" height="28"><div class="math-label text-blue-950 font-semibold">\(+\)</div></foreignObject>
+            </g>
+
+            <!-- Annotations -->
+            <foreignObject x="470" y="50" width="580" height="26"><div class="math-label math-sm text-amber-700">\(\text{无输出门 } \mathbf{o}^w\text{、无隐藏状态 } \mathbf{h}^w\text{：词汇记忆直接送入位置 } t \text{ 的融合}\)</div></foreignObject>
+            <foreignObject x="176" y="244" width="540" height="26"><div class="math-label-left math-sm text-slate-500">\(\mathbf{c}^c_s \text{ 来自 span 起点 } s \text{ 的字符状态，作为词汇单元的初始记忆}\)</div></foreignObject>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Legend & Collapsible Formula Summary -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Legend -->
+      <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <h3 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+          <span class="w-1.5 h-4 bg-slate-700 rounded-full"></span>
+          图例与符号说明（Legend）
+        </h3>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-3 text-xs text-slate-700">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full bg-orange-100 border border-orange-500 flex items-center justify-center font-semibold text-orange-950 shrink-0">\(\odot\)</span>
+            <span>逐元素乘法 (Hadamard)</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full bg-blue-100 border border-blue-600 flex items-center justify-center font-semibold text-blue-950 shrink-0">\(+\)</span>
+            <span>向量求和 (Vector Sum)</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-md bg-amber-50 border border-amber-500 flex items-center justify-center font-semibold text-amber-950 shrink-0">\(\sigma\)</span>
+            <span>Sigmoid 门控激活</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-md bg-red-50 border border-red-500 flex items-center justify-center font-semibold text-red-900 shrink-0 text-[11px]">\(\tanh\)</span>
+            <span>双曲正切激活函数</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-2 rounded-full bg-[#476b8a] shrink-0"></span>
+            <span>字符路径 (Character Path)</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-2 rounded-full bg-[#d97706] shrink-0"></span>
+            <span>词汇路径 (Word Path)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collapsible Formula Summary -->
+      <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        <button onclick="toggleFormulas()" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50 transition-colors">
+          <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-1.5 h-4 bg-teal-600 rounded-full"></span>
+            核心数学公式汇总（点击展开 / 收起）
+          </h3>
+          <svg id="formula-chevron" class="w-4 h-4 text-slate-500 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div id="formula-panel" class="px-5 pb-5 border-t border-slate-100 space-y-4 text-xs sm:text-sm">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
+            <!-- Vanilla LSTM Equations -->
+            <div class="bg-sky-50/60 border border-sky-200/70 rounded-xl p-3.5">
+              <div class="font-semibold text-sky-900 mb-2 text-xs uppercase tracking-wider">1. 原始 LSTM（字符路径）</div>
+              <div class="space-y-1.5 overflow-x-auto text-slate-800">
+                $$\begin{aligned}
+                \mathbf{i}^c_t &= \sigma(W^c_i[\mathbf{x}^c_t;\mathbf{h}^c_{t-1}]+\mathbf{b}_i) \\
+                \mathbf{f}^c_t &= \sigma(W^c_f[\mathbf{x}^c_t;\mathbf{h}^c_{t-1}]+\mathbf{b}_f) \\
+                \mathbf{o}^c_t &= \sigma(W^c_o[\mathbf{x}^c_t;\mathbf{h}^c_{t-1}]+\mathbf{b}_o) \\
+                \widetilde{\mathbf{c}}^c_t &= \tanh(W^c_c[\mathbf{x}^c_t;\mathbf{h}^c_{t-1}]+\mathbf{b}_c) \\
+                \mathbf{c}^c_t &= \mathbf{f}^c_t\odot \mathbf{c}^c_{t-1}+\mathbf{i}^c_t\odot\widetilde{\mathbf{c}}^c_t \\
+                \mathbf{h}^c_t &= \mathbf{o}^c_t\odot\tanh(\mathbf{c}^c_t)
+                \end{aligned}$$
+              </div>
+            </div>
+
+            <!-- Word Path Equations -->
+            <div class="bg-orange-50/60 border border-orange-200/70 rounded-xl p-3.5">
+              <div class="font-semibold text-orange-900 mb-2 text-xs uppercase tracking-wider">2. 词汇路径（无输出门）</div>
+              <div class="space-y-1.5 overflow-x-auto text-slate-800">
+                $$\begin{aligned}
+                \mathbf{i}^w_{s,t} &= \sigma(W^w_i[\mathbf{x}^w_{s,t};\mathbf{h}^c_s]+\mathbf{b}^w_i) \\
+                \mathbf{f}^w_{s,t} &= \sigma(W^w_f[\mathbf{x}^w_{s,t};\mathbf{h}^c_s]+\mathbf{b}^w_f) \\
+                \widetilde{\mathbf{c}}^w_{s,t} &= \tanh(W^w_c[\mathbf{x}^w_{s,t};\mathbf{h}^c_s]+\mathbf{b}^w_c) \\
+                \mathbf{c}^w_{s,t} &= \mathbf{f}^w_{s,t}\odot \mathbf{c}^c_s+\mathbf{i}^w_{s,t}\odot\widetilde{\mathbf{c}}^w_{s,t}
+                \end{aligned}$$
+              </div>
+            </div>
+          </div>
+
+          <!-- Fusion Equations -->
+          <div class="bg-emerald-50/60 border border-emerald-200/70 rounded-xl p-3.5 overflow-x-auto text-slate-800">
+            <div class="font-semibold text-emerald-900 mb-2 text-xs uppercase tracking-wider">3. 位置 \(t\) 字词多路径融合</div>
+            $$\mathbf{i}^c_{s,t} = \sigma(W^l[\mathbf{x}^c_t;\mathbf{c}^w_{s,t}]+\mathbf{b}^l), \qquad
+              \alpha^c_{s,t} = \frac{\exp(\mathbf{i}^c_{s,t})}{\exp(\mathbf{i}^c_t)+\sum_{j=1}^k\exp(\mathbf{i}^c_{s_j,t})}, \qquad
+              \alpha^c_t = \frac{\exp(\mathbf{i}^c_t)}{\exp(\mathbf{i}^c_t)+\sum_{j=1}^k\exp(\mathbf{i}^c_{s_j,t})}$$
+            $$\mathbf{c}^c_t = \alpha^c_t \odot \widetilde{\mathbf{c}}^c_t + \sum_{j=1}^k \alpha^c_{s_j,t} \odot \mathbf{c}^w_{s_j,t} + \mathbf{f}^c_t \odot \mathbf{c}^c_{t-1}, \qquad
+              \mathbf{h}^c_t = \mathbf{o}^c_t \odot \tanh(\mathbf{c}^c_t)$$
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Node metadata dictionary for interactive inspector
+    const NODE_INFO = {
+      'vanilla-macro': {
+        title: '字符级 LSTM 单元 (LSTMᶜ)',
+        tag: '字符路径',
+        color: 'bg-sky-600',
+        desc: '标准字符级 LSTM，按序接收上一位置传来的隐藏状态、记忆状态以及当前字符的嵌入向量。',
+        formula: '$$\\mathbf{h}^c_{t-1},\\,\\mathbf{c}^c_{t-1},\\,\\mathbf{x}^c_t \\xrightarrow{\\text{LSTM}^c} \\mathbf{h}^c_t,\\,\\mathbf{c}^c_t$$'
+      },
+      'v-f': {
+        title: '遗忘门 (Forget Gate)',
+        tag: '门控计算',
+        color: 'bg-amber-500',
+        desc: '决定上一时刻的记忆状态有多少信息被保留到当前时刻，取值范围在 (0, 1) 之间。',
+        formula: '$$\\mathbf{f}^c_t = \\sigma\\big(W^c_f[\\mathbf{x}^c_t;\\mathbf{h}^c_{t-1}]+\\mathbf{b}_f\\big)$$'
+      },
+      'v-i': {
+        title: '字符输入门 (Input Gate)',
+        tag: '门控计算',
+        color: 'bg-amber-500',
+        desc: '控制当前字符自身候选记忆的贡献权重；在 Lattice LSTM 中它会与所有词汇融合门一同进入 Softmax 归一化。',
+        formula: '$$\\mathbf{i}^c_t = \\sigma\\big(W^c_i[\\mathbf{x}^c_t;\\mathbf{h}^c_{t-1}]+\\mathbf{b}_i\\big)$$'
+      },
+      'v-c-tilde': {
+        title: '候选记忆状态 (Candidate Cell State)',
+        tag: '非线性变换',
+        color: 'bg-slate-600',
+        desc: '由当前字符嵌入和上一隐藏状态通过 tanh 变换生成的临时记忆向量。',
+        formula: '$$\\widetilde{\\mathbf{c}}^c_t = \\tanh\\big(W^c_c[\\mathbf{x}^c_t;\\mathbf{h}^c_{t-1}]+\\mathbf{b}_c\\big)$$'
+      },
+      'v-o': {
+        title: '输出门 (Output Gate)',
+        tag: '门控计算',
+        color: 'bg-amber-500',
+        desc: '控制更新后的记忆状态有多少内容输出为当前位置的隐藏状态，用于后续序列标注。',
+        formula: '$$\\mathbf{o}^c_t = \\sigma\\big(W^c_o[\\mathbf{x}^c_t;\\mathbf{h}^c_{t-1}]+\\mathbf{b}_o\\big)$$'
+      },
+      'v-c': {
+        title: '原始记忆状态更新',
+        tag: '逐元素运算',
+        color: 'bg-blue-600',
+        desc: '在原始 LSTM 中，仅由遗忘门保留的历史记忆与当前字符输入记忆直接相加。',
+        formula: '$$\\mathbf{c}^c_t = \\mathbf{f}^c_t\\odot \\mathbf{c}^c_{t-1} + \\mathbf{i}^c_t\\odot\\widetilde{\\mathbf{c}}^c_t$$'
+      },
+      'v-h': {
+        title: '隐藏状态输出 (Hidden State)',
+        tag: '输出层',
+        color: 'bg-emerald-600',
+        desc: '将最新记忆状态经过 tanh 压缩后与输出门逐元素相乘，得到当前字符位置的最终表征。',
+        formula: '$$\\mathbf{h}^c_t = \\mathbf{o}^c_t\\odot\\tanh(\\mathbf{c}^c_t)$$'
+      },
+      'l-word-cell': {
+        title: '词汇路径单元 (LSTMʷ)',
+        tag: '词汇路径',
+        color: 'bg-orange-500',
+        desc: '为匹配到的词 w_{s,t} 建立从起点 s 到终点 t 的快捷通道。无输出门 oʷ，仅输出记忆单元 cʷ_{s,t}。',
+        formula: '$$\\mathbf{c}^w_{s,t} = \\mathbf{f}^w_{s,t}\\odot \\mathbf{c}^c_s + \\mathbf{i}^w_{s,t}\\odot\\widetilde{\\mathbf{c}}^w_{s,t}$$'
+      },
+      'l-gate-word': {
+        title: '词汇路径融合门 (Lattice Gate)',
+        tag: '词汇融合',
+        color: 'bg-orange-500',
+        desc: '针对每个以 t 结尾的候选词计算一个独立门控，衡量该词的记忆状态对当前字符 t 的相关程度。',
+        formula: '$$\\mathbf{i}^c_{s,t} = \\sigma\\big(W^l[\\mathbf{x}^c_t;\\mathbf{c}^w_{s,t}]+\\mathbf{b}^l\\big)$$'
+      },
+      'l-softmax': {
+        title: 'Softmax 权重归一化分配',
+        tag: '动态注意力门控',
+        color: 'bg-amber-600',
+        desc: '将字符自身输入门与所有 k 条词汇路径融合门一起做 Softmax，得到归一化权重，自动平衡字与词的贡献。',
+        formula: '$$\\alpha^c_{s,t} = \\frac{\\exp(\\mathbf{i}^c_{s,t})}{\\exp(\\mathbf{i}^c_t)+\\sum_{j=1}^k\\exp(\\mathbf{i}^c_{s_j,t})}$$'
+      },
+      'l-fusion-cell': {
+        title: '字词融合单元 (Lattice Fusion Cell)',
+        tag: '多路径融合',
+        color: 'bg-emerald-600',
+        desc: '位于词汇终点 t 的字符单元，同时接收主干字符记忆流与所有以 t 结尾的词汇记忆流。',
+        formula: '$$\\mathbf{c}^c_t = \\alpha^c_t \\odot \\widetilde{\\mathbf{c}}^c_t + \\sum_{j=1}^k \\alpha^c_{s_j,t} \\odot \\mathbf{c}^w_{s_j,t} + \\mathbf{f}^c_t \\odot \\mathbf{c}^c_{t-1}$$'
+      },
+      'l-fusion-c': {
+        title: '多路径加权记忆更新',
+        tag: '核心融合公式',
+        color: 'bg-emerald-600',
+        desc: '按归一化权重加权融合当前字符候选记忆与所有词汇记忆，并加上遗忘门过滤后的上一时刻记忆。',
+        formula: '$$\\mathbf{c}^c_t = \\alpha^c_t \\odot \\widetilde{\\mathbf{c}}^c_t + \\sum_{j=1}^k \\alpha^c_{s_j,t} \\odot \\mathbf{c}^w_{s_j,t} + \\mathbf{f}^c_t \\odot \\mathbf{c}^c_{t-1}$$'
+      },
+      'w-f': {
+        title: '词汇遗忘门 (Word Forget Gate)',
+        tag: '词汇路径门控',
+        color: 'bg-amber-500',
+        desc: '控制 span 起点 s 的字符记忆 cᶜ_s 有多少信息被保留到词汇记忆 cʷ_{s,t} 中。',
+        formula: '$$\\mathbf{f}^w_{s,t} = \\sigma\\big(W^w_f[\\mathbf{x}^w_{s,t};\\mathbf{h}^c_s]+\\mathbf{b}^w_f\\big)$$'
+      },
+      'w-i': {
+        title: '词汇输入门 (Word Input Gate)',
+        tag: '词汇路径门控',
+        color: 'bg-amber-500',
+        desc: '控制词汇候选记忆 c̃ʷ_{s,t} 的写入强度，只在词汇单元内部使用，不参与位置 t 的 Softmax 融合。',
+        formula: '$$\\mathbf{i}^w_{s,t} = \\sigma\\big(W^w_i[\\mathbf{x}^w_{s,t};\\mathbf{h}^c_s]+\\mathbf{b}^w_i\\big)$$'
+      },
+      'w-c-tilde': {
+        title: '词汇候选记忆状态 (Word Candidate Cell)',
+        tag: '非线性变换',
+        color: 'bg-slate-600',
+        desc: '由词嵌入 xʷ_{s,t} 与 span 起点字符的隐藏状态 hᶜ_s 经 tanh 变换生成的候选词汇记忆。',
+        formula: '$$\\widetilde{\\mathbf{c}}^w_{s,t} = \\tanh\\big(W^w_c[\\mathbf{x}^w_{s,t};\\mathbf{h}^c_s]+\\mathbf{b}^w_c\\big)$$'
+      },
+      'w-c': {
+        title: '词汇记忆状态更新 (Word Cell Update)',
+        tag: '逐元素运算',
+        color: 'bg-blue-600',
+        desc: '遗忘门过滤 span 起点的字符记忆，输入门写入候选词汇记忆，直接得到 cʷ_{s,t}；词汇单元没有输出门，也不计算隐藏状态。',
+        formula: '$$\\mathbf{c}^w_{s,t} = \\mathbf{f}^w_{s,t}\\odot \\mathbf{c}^c_s + \\mathbf{i}^w_{s,t}\\odot\\widetilde{\\mathbf{c}}^w_{s,t}$$'
+      }
+    };
+
+    // Inspect node handler
+    function inspectNode(key) {
+      const info = NODE_INFO[key];
+      if (!info) return;
+
+      document.getElementById('inspector-title').textContent = info.title;
+      document.getElementById('inspector-tag').textContent = info.tag;
+      document.getElementById('inspector-desc').textContent = info.desc;
+      document.getElementById('inspector-badge').className = `w-2.5 h-2.5 rounded-full mt-1.5 sm:mt-0 shrink-0 ${info.color}`;
+
+      const formulaEl = document.getElementById('inspector-formula');
+      formulaEl.textContent = info.formula;
+      if (window.renderMathInElement) {
+        renderMathInElement(formulaEl, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\(', right: '\\)', display: false },
+            { left: '\\[', right: '\\]', display: true }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // View switcher logic
+    function switchView(mode) {
+      const vanilla = document.getElementById('module-vanilla');
+      const lattice = document.getElementById('module-lattice');
+      const tabs = document.querySelectorAll('.view-tab');
+
+      tabs.forEach(t => {
+        t.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+        t.classList.add('text-slate-600');
+      });
+
+      const activeTab = document.getElementById(`tab-${mode}`);
+      activeTab.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+      activeTab.classList.remove('text-slate-600');
+
+      if (mode === 'compare') {
+        vanilla.style.display = 'block';
+        lattice.style.display = 'block';
+      } else if (mode === 'vanilla') {
+        vanilla.style.display = 'block';
+        lattice.style.display = 'none';
+      } else {
+        vanilla.style.display = 'none';
+        lattice.style.display = 'block';
+      }
+    }
+
+    // Toggle formula panel
+    function toggleFormulas() {
+      const panel = document.getElementById('formula-panel');
+      const chevron = document.getElementById('formula-chevron');
+      panel.classList.toggle('hidden');
+      chevron.classList.toggle('rotate-180');
+    }
+
+    // Initialize KaTeX rendering on load
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\(', right: '\\)', display: false },
+            { left: '\\[', right: '\\]', display: true }
+          ],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
+  <!-- Auto-height when embedded in an iframe (same-origin) -->
+  <script>
+    (function () {
+      if (window.parent === window || !window.frameElement) return;
+      function syncHeight() {
+        var h = Math.ceil(document.body.getBoundingClientRect().height);
+        if (h > 0) window.frameElement.style.height = h + 'px';
+      }
+      if (window.ResizeObserver) {
+        new ResizeObserver(syncHeight).observe(document.body);
+      }
+      window.addEventListener('load', syncHeight);
+      window.addEventListener('resize', syncHeight);
+      syncHeight();
+    })();
+  </script>
+</body>
+</html>

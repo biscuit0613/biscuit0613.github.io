@@ -32,7 +32,15 @@ BiLSTM参考前文[双向语言模型](/posts/nlp/06-06-elmo/)的结构，输入
 
 ## 解码器：CRF
 
-有了 $E$，每个位置单独选分数最高的标签，不一定能得到合理的标签序列。CRF要学一个**标签转移矩阵** $A \in \mathbb{R}^{K \times K}$，$A_{ij}$ 表示从标签 $i$ 转移到标签 $j$ 的分数。整个序列的得分是发射分数与转移分数的加和：
+有了 $E$，每个位置单独选分数最高的标签，不一定能得到合理的标签序列。
+
+- **换成 Softmax 解码器**：每位置独立做 $K$ 分类，交叉熵逐位置分解、训练更简单，但丢掉了转移约束，可能输出非法序列——退回到 [基于分类的方法](/posts/knowledge-reasoning/07-01-classification-ner/) 的局限。
+
+CRF要学一个**标签转移矩阵** $A \in \mathbb{R}^{K \times K}$，$A_{ij}$ 表示从标签 $i$ 转移到标签 $j$ 的分数。
+
+- **转移矩阵学出 BIO 约束**：训练后 $A$ 会把非法转移压低（如 $A_{\text{O},\text{I-PER}}$ 趋于 $-\infty$），不用手写规则，与 [Viterbi 解码](/posts/knowledge-reasoning/07-04-viterbi-decoding/) 里把非法转移设成 $-\infty$ 是同一件事，只是这里的分数从数据学出来。
+
+整个序列的得分是发射分数与转移分数的加和：
 
 $$
 \boxed{
@@ -57,6 +65,7 @@ $$
 $$
 
 其中配分函数 $Z(X)=\sum_{Y'}\exp Score(X,Y')$ 要对所有 $K^n$ 条候选路径的得分求和。
+
 - **配分函数用前向算法**：它和 [Viterbi 解码](/posts/knowledge-reasoning/07-04-viterbi-decoding/) 是同一套链式动态规划，只是把取 max 换成求和（对数域里是 logsumexp），复杂度同样是 $O(nK^2)$：
 
 $$
@@ -88,6 +97,4 @@ $$
 4. 反向：前向–后向求出 $\partial\mathcal{L}/\partial e_t$ 与 $\partial\mathcal{L}/\partial A$；
 5. 更新：梯度经线性层回传到 BiLSTM，编码器、线性层与 $A$ 一起走一步梯度下降。批内多条序列 pad 到同长，并用 mask 屏蔽 padding。
 
-- **转移矩阵学出 BIO 约束**：训练后 $A$ 会把非法转移压低（如 $A_{\text{O},\text{I-PER}}$ 趋于 $-\infty$），不用手写规则——与 [Viterbi 解码](/posts/knowledge-reasoning/07-04-viterbi-decoding/) 里把非法转移设成 $-\infty$ 是同一件事，只是这里的分数从数据学出来。
 - **训练用 sum，预测用 max**：训练时对所有路径求和（前向算法）得到归一化的序列概率，预测时对所有路径取最大（Viterbi）得到最优标签序列，二者共享同一套 $E$ 和 $A$。
-- **换成 Softmax 解码器**：每位置独立做 $K$ 分类，交叉熵逐位置分解、训练更简单，但丢掉了转移约束，可能输出非法序列——退回到 [基于分类的方法](/posts/knowledge-reasoning/07-01-classification-ner/) 的局限。
